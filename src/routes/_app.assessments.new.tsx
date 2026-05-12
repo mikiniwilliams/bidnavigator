@@ -150,7 +150,8 @@ function NewAssessment() {
   }
 
   const dueDays = daysUntil(opp.dueDate);
-  const profileWarn = selectedProfile.completeness < 80;
+  const selectedHealth = useMemo(() => computeProfileHealth(selectedProfile), [selectedProfile]);
+  const profileWarn = selectedHealth.confidenceImpact === "moderate" || selectedHealth.confidenceImpact === "major";
 
   return (
     <div className="space-y-6">
