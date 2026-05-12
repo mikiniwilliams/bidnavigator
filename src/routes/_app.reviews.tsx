@@ -65,34 +65,49 @@ function ReviewsPage() {
               <th className="px-5 py-3">Jurisdiction</th>
               <th className="px-5 py-3">Due</th>
               <th className="px-5 py-3">Score</th>
-              <th className="px-5 py-3">Status</th>
               <th className="px-5 py-3">Recommendation</th>
+              <th className="px-5 py-3">Review status</th>
+              <th className="px-5 py-3">Flags</th>
+              <th className="px-5 py-3">Reviewer</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-border">
-            {filtered.map((a) => (
-              <tr key={a.id} className="hover:bg-surface-muted/60">
-                <td className="px-5 py-3">
-                  <Link to="/reviews/$id" params={{ id: a.id }} className="block">
-                    <div className="font-mono text-[11px] text-muted-foreground">{a.solicitation}</div>
-                    <div className="font-medium text-foreground">{a.title}</div>
-                    <div className="text-xs text-muted-foreground">{a.agency}</div>
-                  </Link>
-                </td>
-                <td className="px-5 py-3 text-xs">{a.jurisdiction}</td>
-                <td className="px-5 py-3 font-mono text-xs tabular-nums">{a.dueDate}</td>
-                <td className="px-5 py-3">
-                  <div className="w-24">
-                    <ScoreBar value={a.overall} tone={recColor(a.recommendation) as "go" | "caution" | "nogo"} />
-                    <div className="mt-1 text-right font-mono text-[10px] text-muted-foreground">{a.overall}</div>
-                  </div>
-                </td>
-                <td className="px-5 py-3 text-xs"><span className="rounded-sm border border-border bg-surface px-1.5 py-0.5">{a.status}</span></td>
-                <td className="px-5 py-3"><RecPill rec={a.recommendation} /></td>
-              </tr>
-            ))}
+            {filtered.map((a) => {
+              const openFlags = getOpenFlagCount(a);
+              return (
+                <tr key={a.id} className="hover:bg-surface-muted/60">
+                  <td className="px-5 py-3">
+                    <Link to="/reviews/$id" params={{ id: a.id }} className="block">
+                      <div className="font-mono text-[11px] text-muted-foreground">{a.solicitation}</div>
+                      <div className="font-medium text-foreground">{a.title}</div>
+                      <div className="text-xs text-muted-foreground">{a.agency}</div>
+                    </Link>
+                  </td>
+                  <td className="px-5 py-3 text-xs">{a.jurisdiction}</td>
+                  <td className="px-5 py-3 font-mono text-xs tabular-nums">{a.dueDate}</td>
+                  <td className="px-5 py-3">
+                    <div className="w-24">
+                      <ScoreBar value={a.overall} tone={recColor(a.recommendation) as "go" | "caution" | "nogo"} />
+                      <div className="mt-1 text-right font-mono text-[10px] text-muted-foreground">{a.overall}</div>
+                    </div>
+                  </td>
+                  <td className="px-5 py-3"><RecPill rec={a.recommendation} /></td>
+                  <td className="px-5 py-3"><ReviewStatusPill status={a.reviewStatus ?? "Draft"} short /></td>
+                  <td className="px-5 py-3">
+                    {openFlags > 0 ? (
+                      <span className="inline-flex items-center gap-1 rounded-sm border border-caution/40 bg-caution-soft px-1.5 py-0.5 text-[11px] font-medium text-caution-foreground">
+                        <Flag className="h-3 w-3" /> {openFlags} open
+                      </span>
+                    ) : (
+                      <span className="text-[11px] text-muted-foreground">—</span>
+                    )}
+                  </td>
+                  <td className="px-5 py-3 text-xs text-muted-foreground">{a.assignedTo ?? "Unassigned"}</td>
+                </tr>
+              );
+            })}
             {filtered.length === 0 && (
-              <tr><td colSpan={6} className="px-5 py-12 text-center text-sm text-muted-foreground">No assessments match your filters.</td></tr>
+              <tr><td colSpan={8} className="px-5 py-12 text-center text-sm text-muted-foreground">No assessments match your filters.</td></tr>
             )}
           </tbody>
         </table>
