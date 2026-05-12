@@ -53,7 +53,7 @@ function ReviewsPage() {
           <Filter className="h-4 w-4 text-muted-foreground" />
           <Select label="Recommendation" value={rec} onChange={(v) => setRec(v as "All" | Recommendation)} options={["All", "GO", "PURSUE WITH CAUTION", "NO-GO"]} />
           <Select label="Jurisdiction" value={jur} onChange={(v) => setJur(v as "All" | Jurisdiction)} options={["All", ...JURISDICTIONS]} />
-          <Select label="Status" value={status} onChange={(v) => setStatus(v as "All" | Status)} options={["All", "Draft", "In Review", "Final", "Archived"]} />
+          <Select label="Review status" value={status} onChange={(v) => setStatus(v as "All" | ReviewStatus)} options={["All", ...REVIEW_STATUS_ORDER]} />
         </div>
       </div>
 
