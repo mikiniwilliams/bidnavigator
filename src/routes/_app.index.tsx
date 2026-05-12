@@ -22,6 +22,27 @@ function Dashboard() {
   const caution = ASSESSMENTS.filter((a) => a.recommendation === "PURSUE WITH CAUTION").length;
   const pending = ASSESSMENTS.filter((a) => a.status !== "Final").length;
 
+  const pendingMine = ASSESSMENTS.filter(
+    (a) =>
+      a.assignedTo === CURRENT_USER &&
+      (a.reviewStatus === "Pending Review" ||
+        a.reviewStatus === "In Review" ||
+        a.reviewStatus === "Needs Clarification" ||
+        a.reviewStatus === "Escalated"),
+  );
+  const escalated = ASSESSMENTS.filter((a) => a.reviewStatus === "Escalated");
+  const overdue = ASSESSMENTS.filter(
+    (a) =>
+      a.reviewDueDate &&
+      a.reviewStatus !== "Approved to Pursue" &&
+      a.reviewStatus !== "Declined" &&
+      a.reviewStatus !== "Archived" &&
+      daysUntil(a.reviewDueDate) < 0,
+  );
+  const unresolvedFlags = ASSESSMENTS.filter((a) => getOpenFlagCount(a) > 0).sort(
+    (a, b) => getOpenFlagCount(b) - getOpenFlagCount(a),
+  );
+
   const upcoming = [...ASSESSMENTS]
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
     .slice(0, 4);
