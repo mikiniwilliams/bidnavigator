@@ -260,6 +260,15 @@ export interface Assessment {
   createdAt: string;
   updatedAt: string;
   reviewer?: string;
+  /** Operational review lifecycle. Distinct from `recommendation`. */
+  reviewStatus?: ReviewStatus;
+  owner?: string;
+  assignedTo?: string;
+  reviewDueDate?: string;
+  comments?: ReviewComment[];
+  flags?: ReviewFlag[];
+  activity?: ActivityEvent[];
+  decision?: DecisionRecord;
 }
 
 export const ASSESSMENTS: Assessment[] = [
