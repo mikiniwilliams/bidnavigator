@@ -527,28 +527,31 @@ export function JurisdictionPostureGrid({
         const isActive = p.id === active;
         const noteCount = RULE_NOTES.filter((n) => n.jurisdiction === p.id).length;
         const highCount = RULE_NOTES.filter((n) => n.jurisdiction === p.id && n.relevance === "high").length;
+        const a = ACCENT[p.id as Jurisdiction];
         return (
           <button
             key={p.id}
             onClick={() => onSelect(p.id)}
             className={cn(
-              "rounded-sm border p-3 text-left transition-all",
+              "group relative overflow-hidden rounded-sm border p-3 pl-3.5 text-left transition-all",
               isActive
-                ? "border-primary bg-primary/[0.05] ring-1 ring-primary/30"
-                : "border-border bg-surface hover:border-primary/30 hover:bg-surface-muted/50",
+                ? cn(a.ring, "bg-surface ring-1 ring-offset-0", "shadow-[0_1px_0_0_rgba(0,0,0,0.02)]")
+                : "border-border bg-surface hover:border-foreground/20 hover:bg-surface-muted/50",
             )}
           >
+            <span className={cn("absolute inset-y-0 left-0 w-1", a.bar, isActive ? "opacity-100" : "opacity-40 group-hover:opacity-70")} />
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <div className={cn(
-                  "flex h-7 w-7 items-center justify-center rounded-sm border text-[10px] font-mono font-semibold",
-                  isActive ? "border-primary bg-surface text-primary" : "border-border bg-surface text-muted-foreground",
+                  "flex h-7 w-7 items-center justify-center rounded-sm text-[10px] font-mono font-semibold text-white",
+                  a.glyphBg,
+                  !isActive && "opacity-85",
                 )}>
                   {p.short}
                 </div>
                 <div>
                   <div className="text-[13px] font-semibold leading-tight">{p.id}</div>
-                  <div className="text-[10px] uppercase tracking-wider text-muted-foreground">{p.tier}</div>
+                  <div className={cn("text-[10px] uppercase tracking-wider", isActive ? a.chipText : "text-muted-foreground")}>{p.tier}</div>
                 </div>
               </div>
               <div className="text-right font-mono text-[10px] text-muted-foreground">
