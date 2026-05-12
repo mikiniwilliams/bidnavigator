@@ -4,6 +4,90 @@ export type Jurisdiction = "Federal" | "Ohio" | "New York" | "Maryland" | "Distr
 export type Recommendation = "GO" | "NO-GO" | "PURSUE WITH CAUTION";
 export type Status = "Draft" | "In Review" | "Final" | "Archived";
 
+/** Operational review lifecycle, separate from the AI recommendation. */
+export type ReviewStatus =
+  | "Draft"
+  | "Assessment Complete"
+  | "Pending Review"
+  | "In Review"
+  | "Needs Clarification"
+  | "Escalated"
+  | "Approved to Pursue"
+  | "Declined"
+  | "Archived";
+
+export type DecisionOutcome = "Approved to Pursue" | "Declined" | "Pending";
+
+export type FlagSeverity = "low" | "med" | "high";
+export type FlagStatus = "Open" | "In Progress" | "Resolved" | "Waived";
+
+export interface ReviewComment {
+  id: string;
+  author: string;
+  role: "Analyst" | "Reviewer" | "Approver" | "Capture Lead" | "Compliance";
+  kind: "note" | "comment" | "clarification" | "rationale";
+  body: string;
+  at: string; // ISO datetime
+  linkedStatus?: ReviewStatus;
+}
+
+export interface ReviewFlag {
+  id: string;
+  title: string;
+  description: string;
+  severity: FlagSeverity;
+  status: FlagStatus;
+  owner: string;
+  dueDate?: string;
+  resolution?: string;
+  openedAt: string;
+}
+
+export interface ActivityEvent {
+  id: string;
+  at: string;
+  actor: string;
+  action: string;
+  detail?: string;
+  kind:
+    | "system"
+    | "created"
+    | "uploaded"
+    | "scored"
+    | "report"
+    | "sent"
+    | "assigned"
+    | "note"
+    | "flag"
+    | "escalated"
+    | "approved"
+    | "declined"
+    | "resolved";
+}
+
+export interface DecisionRecord {
+  outcome: DecisionOutcome;
+  by?: string;
+  at?: string;
+  rationale?: string;
+  conditions?: string[];
+}
+
+/** Logged-in user used to drive "Pending my review" widgets. */
+export const CURRENT_USER = "D. Okafor";
+
+export const REVIEW_STATUS_ORDER: ReviewStatus[] = [
+  "Draft",
+  "Assessment Complete",
+  "Pending Review",
+  "In Review",
+  "Needs Clarification",
+  "Escalated",
+  "Approved to Pursue",
+  "Declined",
+  "Archived",
+];
+
 export const JURISDICTIONS: Jurisdiction[] = [
   "Federal",
   "Ohio",
