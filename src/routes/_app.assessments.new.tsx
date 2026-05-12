@@ -980,6 +980,7 @@ function Step5({
       />
       <ExecutiveNarrative assessment={a} contractor={profile} />
       <ScoringFramework categories={a.categories} />
+      <JurisdictionScoringCues jurisdiction={opp.jurisdiction} />
       <div className="grid gap-4 lg:grid-cols-2">
         <MemoListPanel title="Strengths" items={a.strengths} tone="go" icon="check" />
         <MemoListPanel title="Weaknesses / gaps" items={a.weaknesses} tone="caution" icon="alert" />
@@ -992,7 +993,7 @@ function Step5({
         tone="default"
         icon="info"
       />
-      <JurisdictionPanel jurisdiction={opp.jurisdiction} />
+      <JurisdictionReportSection jurisdiction={opp.jurisdiction} agency={opp.agency} />
       <NextActionsPanel actions={a.nextActions} />
       <InternalReviewPanel reviewer={undefined} status="Draft" />
     </div>
