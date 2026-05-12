@@ -8,12 +8,12 @@ import {
   MemoListPanel,
   RedFlagsPanel,
   NextActionsPanel,
-  JurisdictionPanel,
   InternalReviewPanel,
   MemoActions,
   RequirementsWorkbench,
   buildRequirements,
 } from "@/components/assessment";
+import { JurisdictionScoringCues, JurisdictionReportSection } from "@/components/jurisdiction";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/_app/reviews/$id")({
@@ -75,6 +75,8 @@ function ReviewDetail() {
 
       <ScoringFramework categories={a.categories} />
 
+      <JurisdictionScoringCues jurisdiction={a.jurisdiction} />
+
       <div className="grid gap-4 lg:grid-cols-2">
         <MemoListPanel title="Strengths" description="Why this opportunity may be worth pursuing." items={a.strengths} tone="go" icon="check" />
         <MemoListPanel title="Weaknesses / gaps" description="What reduces competitiveness or readiness." items={a.weaknesses} tone="caution" icon="alert" />
@@ -107,7 +109,7 @@ function ReviewDetail() {
         </div>
       </details>
 
-      <JurisdictionPanel jurisdiction={a.jurisdiction} />
+      <JurisdictionReportSection jurisdiction={a.jurisdiction} agency={a.agency} />
 
       <NextActionsPanel actions={a.nextActions} />
 
