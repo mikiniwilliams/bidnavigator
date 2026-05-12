@@ -406,6 +406,7 @@ function Step1({
   filtered,
   onCreate,
   profileWarn,
+  health,
 }: {
   query: string;
   onQuery: (v: string) => void;
@@ -414,6 +415,7 @@ function Step1({
   filtered: typeof PROFILES;
   onCreate: () => void;
   profileWarn: boolean;
+  health: ReturnType<typeof computeProfileHealth>;
 }) {
   const selected = PROFILES.find((p) => p.id === profileId)!;
   return (
@@ -444,6 +446,7 @@ function Step1({
         <div className="grid gap-2 sm:grid-cols-2">
           {filtered.map((p) => {
             const isSel = p.id === profileId;
+            const h = computeProfileHealth(p);
             return (
               <button
                 key={p.id}
@@ -463,7 +466,7 @@ function Step1({
                       {p.businessType} · {p.employees} FTE
                     </div>
                   </div>
-                  <CompletenessRing value={p.completeness} />
+                  <CompletenessRing value={h.overall} />
                 </div>
                 <div className="mt-2.5 flex flex-wrap gap-1">
                   {p.certifications.slice(0, 3).map((c) => (
@@ -473,6 +476,12 @@ function Step1({
                 <div className="mt-2.5 grid grid-cols-2 gap-2 text-[11px] text-muted-foreground">
                   <div><span className="text-foreground/80">NAICS:</span> {p.naics.slice(0, 2).join(", ")}</div>
                   <div><span className="text-foreground/80">Vehicles:</span> {p.vehicles.slice(0, 1).join(", ") || "—"}</div>
+                </div>
+                <div className="mt-2 flex items-center justify-between">
+                  <ReadinessBadge health={h} />
+                  {h.gaps.length > 0 && (
+                    <span className="text-[10px] text-muted-foreground">{h.gaps.length} gap{h.gaps.length === 1 ? "" : "s"}</span>
+                  )}
                 </div>
               </button>
             );
@@ -494,15 +503,16 @@ function Step1({
             </div>
             <div className="text-right">
               <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                Completeness
+                Profile health
               </div>
-              <div className="font-mono text-lg font-semibold tabular-nums">{selected.completeness}%</div>
+              <div className="font-mono text-lg font-semibold tabular-nums">{health.overall}%</div>
+              <div className="mt-1 flex justify-end"><ReadinessBadge health={health} /></div>
             </div>
           </div>
           {profileWarn && (
             <div className="mt-3 flex items-start gap-2 rounded-sm border border-caution/40 bg-caution-soft px-3 py-2 text-xs text-caution-foreground">
               <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-              Profile completeness is below 80%. Confidence on the resulting recommendation will be capped. Consider closing gaps before scoring.
+              {health.confidenceNote}
             </div>
           )}
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -514,6 +524,21 @@ function Step1({
             <BaselineFact label="Clearances" items={selected.clearances.length ? selected.clearances : ["—"]} />
             <BaselineFact label="Capacity" items={[`${selected.employees} FTE`, selected.revenueRange]} />
             <BaselineFact label="Past performance" items={[selected.pastPerformance]} clamp />
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-sm border border-border bg-surface p-3">
+              <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Profile strengths feeding scoring
+              </div>
+              <StrengthsPanel strengths={health.strengths} />
+            </div>
+            <div className="rounded-sm border border-border bg-surface p-3">
+              <div className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+                Gaps that may reduce confidence
+              </div>
+              <GapsPanel gaps={health.gaps.slice(0, 4)} />
+            </div>
           </div>
         </div>
       </div>
