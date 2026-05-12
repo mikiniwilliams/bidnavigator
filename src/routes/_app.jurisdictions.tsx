@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { JURISDICTIONS, type Jurisdiction } from "@/data/seed";
-import { JURISDICTION_PROFILES, RULE_NOTES, rulesFor } from "@/data/jurisdiction-rules";
+import { JURISDICTION_PROFILES, RULE_NOTES, rulesFor, type JurisdictionProfile } from "@/data/jurisdiction-rules";
 import { SectionHeader } from "@/components/primitives";
 import {
   RuleNoteLibrary,
@@ -171,7 +171,7 @@ function JurisdictionsPage() {
   );
 }
 
-function Overview({ p }: { p: ReturnType<typeof Object.values<typeof JURISDICTION_PROFILES>>[number] }) {
+function Overview({ p }: { p: JurisdictionProfile }) {
   return (
     <div className="space-y-4">
       <Section icon={Info} title="Jurisdiction overview">
