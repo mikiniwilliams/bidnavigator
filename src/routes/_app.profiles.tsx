@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { PROFILES } from "@/data/seed";
 import { SectionHeader, ScoreBar, Tag } from "@/components/primitives";
 import { Plus, Star } from "lucide-react";
+import { fmtDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_app/profiles")({
   head: () => ({
@@ -61,7 +62,7 @@ function ProfilesPage() {
             <div className="mt-auto pt-2">
               <ScoreBar value={p.completeness} label="Profile completeness" />
               <div className="mt-3 flex items-center justify-between text-[11px] text-muted-foreground">
-                <span>Updated {new Date(p.updatedAt).toLocaleDateString()}</span>
+                <span>Updated {fmtDate(p.updatedAt)}</span>
                 <span className="font-mono">{p.naics.length} NAICS · {p.vehicles.length} vehicles</span>
               </div>
             </div>
