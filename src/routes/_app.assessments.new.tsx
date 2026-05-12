@@ -182,6 +182,7 @@ function NewAssessment() {
               filtered={filteredProfiles}
               onCreate={() => setShowCreate(true)}
               profileWarn={profileWarn}
+              health={selectedHealth}
             />
           )}
           {step === 2 && <Step2 opp={opp} setOpp={setOpp} dueDays={dueDays} />}
