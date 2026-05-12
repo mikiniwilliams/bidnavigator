@@ -8,12 +8,17 @@ import {
   MemoListPanel,
   RedFlagsPanel,
   NextActionsPanel,
-  InternalReviewPanel,
   MemoActions,
   RequirementsWorkbench,
   buildRequirements,
 } from "@/components/assessment";
 import { JurisdictionScoringCues, JurisdictionReportSection } from "@/components/jurisdiction";
+import {
+  ReviewWorkspace,
+  CommentsPanel,
+  FlagsPanel,
+  ActivityTimeline,
+} from "@/components/review";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/_app/reviews/$id")({
