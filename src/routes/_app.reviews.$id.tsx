@@ -120,7 +120,9 @@ function ReviewDetail() {
 
       <NextActionsPanel actions={a.nextActions} />
 
-      <InternalReviewPanel reviewer={a.reviewer} status={a.status} />
+      {a.flags && <FlagsPanel flags={a.flags} />}
+      {a.comments && <CommentsPanel comments={a.comments} />}
+      {a.activity && <ActivityTimeline events={a.activity} />}
     </div>
   );
 }
