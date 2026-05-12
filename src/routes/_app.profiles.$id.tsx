@@ -4,16 +4,7 @@ import { SectionHeader, Tag, ScoreBar, RecPill } from "@/components/primitives";
 import { ArrowLeft, Edit3, Star } from "lucide-react";
 
 export const Route = createFileRoute("/_app/profiles/$id")({
-  loader: ({ params }): { profile: ContractorProfile } => {
-    const p = getProfile(params.id);
-    if (!p) throw notFound();
-    return { profile: p };
-  },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${loaderData?.profile.legalName ?? "Profile"} — Contract Navigator` },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "Profile — Contract Navigator" }] }),
   notFoundComponent: () => (
     <div className="p-10 text-center text-sm text-muted-foreground">Profile not found.</div>
   ),
@@ -21,7 +12,11 @@ export const Route = createFileRoute("/_app/profiles/$id")({
 });
 
 function ProfileDetail() {
-  const { profile: p } = Route.useLoaderData();
+  const { id } = Route.useParams();
+  const p: ContractorProfile | undefined = getProfile(id);
+  if (!p) {
+    return <div className="p-10 text-center text-sm text-muted-foreground">Profile not found.</div>;
+  }
   const related = ASSESSMENTS.filter((a) => a.profileId === p.id);
 
   return (
