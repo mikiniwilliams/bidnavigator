@@ -4,6 +4,90 @@ export type Jurisdiction = "Federal" | "Ohio" | "New York" | "Maryland" | "Distr
 export type Recommendation = "GO" | "NO-GO" | "PURSUE WITH CAUTION";
 export type Status = "Draft" | "In Review" | "Final" | "Archived";
 
+/** Operational review lifecycle, separate from the AI recommendation. */
+export type ReviewStatus =
+  | "Draft"
+  | "Assessment Complete"
+  | "Pending Review"
+  | "In Review"
+  | "Needs Clarification"
+  | "Escalated"
+  | "Approved to Pursue"
+  | "Declined"
+  | "Archived";
+
+export type DecisionOutcome = "Approved to Pursue" | "Declined" | "Pending";
+
+export type FlagSeverity = "low" | "med" | "high";
+export type FlagStatus = "Open" | "In Progress" | "Resolved" | "Waived";
+
+export interface ReviewComment {
+  id: string;
+  author: string;
+  role: "Analyst" | "Reviewer" | "Approver" | "Capture Lead" | "Compliance";
+  kind: "note" | "comment" | "clarification" | "rationale";
+  body: string;
+  at: string; // ISO datetime
+  linkedStatus?: ReviewStatus;
+}
+
+export interface ReviewFlag {
+  id: string;
+  title: string;
+  description: string;
+  severity: FlagSeverity;
+  status: FlagStatus;
+  owner: string;
+  dueDate?: string;
+  resolution?: string;
+  openedAt: string;
+}
+
+export interface ActivityEvent {
+  id: string;
+  at: string;
+  actor: string;
+  action: string;
+  detail?: string;
+  kind:
+    | "system"
+    | "created"
+    | "uploaded"
+    | "scored"
+    | "report"
+    | "sent"
+    | "assigned"
+    | "note"
+    | "flag"
+    | "escalated"
+    | "approved"
+    | "declined"
+    | "resolved";
+}
+
+export interface DecisionRecord {
+  outcome: DecisionOutcome;
+  by?: string;
+  at?: string;
+  rationale?: string;
+  conditions?: string[];
+}
+
+/** Logged-in user used to drive "Pending my review" widgets. */
+export const CURRENT_USER = "D. Okafor";
+
+export const REVIEW_STATUS_ORDER: ReviewStatus[] = [
+  "Draft",
+  "Assessment Complete",
+  "Pending Review",
+  "In Review",
+  "Needs Clarification",
+  "Escalated",
+  "Approved to Pursue",
+  "Declined",
+  "Archived",
+];
+
 export const JURISDICTIONS: Jurisdiction[] = [
   "Federal",
   "Ohio",
@@ -176,6 +260,15 @@ export interface Assessment {
   createdAt: string;
   updatedAt: string;
   reviewer?: string;
+  /** Operational review lifecycle. Distinct from `recommendation`. */
+  reviewStatus?: ReviewStatus;
+  owner?: string;
+  assignedTo?: string;
+  reviewDueDate?: string;
+  comments?: ReviewComment[];
+  flags?: ReviewFlag[];
+  activity?: ActivityEvent[];
+  decision?: DecisionRecord;
 }
 
 export const ASSESSMENTS: Assessment[] = [
@@ -852,3 +945,209 @@ export function getAssessment(id: string) {
 export function getAssessmentsForProfile(id: string) {
   return ASSESSMENTS.filter((a) => a.profileId === id);
 }
+
+// ---------- Review workflow seed ----------
+
+const REVIEW_SEED: Record<
+  string,
+  {
+    reviewStatus: ReviewStatus;
+    owner: string;
+    assignedTo?: string;
+    reviewDueDate?: string;
+    decision?: DecisionRecord;
+    comments: ReviewComment[];
+    flags: ReviewFlag[];
+    activity: ActivityEvent[];
+  }
+> = {
+  "a-2026-0418": {
+    reviewStatus: "In Review",
+    owner: "S. Whitaker",
+    assignedTo: "D. Okafor",
+    reviewDueDate: "2026-05-18",
+    comments: [
+      { id: "c1", author: "S. Whitaker", role: "Capture Lead", kind: "note",
+        body: "Capability fit is strong, but staffing assumptions may be thin for the timeline. Want a second look at the cleared-bench surge plan before we commit B&P.",
+        at: "2026-05-08T15:22:00Z" },
+      { id: "c2", author: "D. Okafor", role: "Reviewer", kind: "comment",
+        body: "Agree. Need confirmation that current FedRAMP authorization scope covers the in-scope VA workloads, and that we have a credible Austin-area teaming letter on file before submission.",
+        at: "2026-05-09T13:10:00Z", linkedStatus: "In Review" },
+    ],
+    flags: [
+      { id: "f1", title: "Cleared staffing surge unproven", description: "Surge to 40 cleared FTE within 90 days exceeds current bench by ~22. Need staffing partner LOIs.",
+        severity: "med", status: "Open", owner: "S. Whitaker", dueDate: "2026-05-15", openedAt: "2026-05-08T15:25:00Z" },
+      { id: "f2", title: "Austin POP coverage gap", description: "No local Austin presence; confirm cleared sub willing to host on-site labor.",
+        severity: "low", status: "In Progress", owner: "R. Ito", dueDate: "2026-05-20", openedAt: "2026-05-09T09:00:00Z" },
+    ],
+    activity: [
+      { id: "e1", at: "2026-04-18T10:00:00Z", actor: "D. Okafor", action: "Assessment created", kind: "created" },
+      { id: "e2", at: "2026-04-18T10:14:00Z", actor: "System", action: "Solicitation parsed", detail: "PWS §3.2–3.5 extracted", kind: "uploaded" },
+      { id: "e3", at: "2026-04-19T17:42:00Z", actor: "System", action: "Scoring complete", detail: "Overall 82 · Recommendation GO", kind: "scored" },
+      { id: "e4", at: "2026-05-08T15:22:00Z", actor: "S. Whitaker", action: "Sent for internal review", detail: "Assigned to D. Okafor", kind: "sent" },
+      { id: "e5", at: "2026-05-08T15:25:00Z", actor: "S. Whitaker", action: "Flag opened", detail: "Cleared staffing surge unproven", kind: "flag" },
+      { id: "e6", at: "2026-05-09T13:10:00Z", actor: "D. Okafor", action: "Reviewer comment added", kind: "note" },
+    ],
+  },
+  "a-2026-0402": {
+    reviewStatus: "Approved to Pursue",
+    owner: "T. Brennan, PE",
+    assignedTo: "M. Reyes",
+    reviewDueDate: "2026-04-30",
+    decision: {
+      outcome: "Approved to Pursue", by: "M. Reyes", at: "2026-04-30T16:05:00Z",
+      rationale: "Incumbent advantage and EDGE alignment justify pursuit. Standard B&P envelope approved.",
+      conditions: ["Refresh SF330 Part II before submission", "Confirm UAS subconsultant on standby for July peak"],
+    },
+    comments: [
+      { id: "c1", author: "T. Brennan, PE", role: "Capture Lead", kind: "note",
+        body: "Phase III evaluation was 4.7/5; we should reuse the management plan structure that scored well.",
+        at: "2026-04-22T11:30:00Z" },
+      { id: "c2", author: "M. Reyes", role: "Approver", kind: "rationale",
+        body: "Approve to pursue. Incumbency plus EDGE uplift makes this our highest-probability OH pursuit this quarter.",
+        at: "2026-04-30T16:05:00Z", linkedStatus: "Approved to Pursue" },
+    ],
+    flags: [
+      { id: "f1", title: "UAS crew capacity mid-summer", description: "Internal UAS booked through July; backup subconsultant identified.",
+        severity: "low", status: "Resolved", owner: "J. Patel", resolution: "Standby agreement signed with Skyline UAS LLC on 2026-04-28.", openedAt: "2026-04-15T09:00:00Z" },
+    ],
+    activity: [
+      { id: "e1", at: "2026-04-02T08:00:00Z", actor: "M. Reyes", action: "Assessment created", kind: "created" },
+      { id: "e2", at: "2026-04-03T14:00:00Z", actor: "System", action: "Scoring complete", detail: "Overall 88 · Recommendation GO", kind: "scored" },
+      { id: "e3", at: "2026-04-15T09:00:00Z", actor: "T. Brennan, PE", action: "Flag opened", detail: "UAS crew capacity mid-summer", kind: "flag" },
+      { id: "e4", at: "2026-04-22T11:30:00Z", actor: "T. Brennan, PE", action: "Capture note added", kind: "note" },
+      { id: "e5", at: "2026-04-28T17:00:00Z", actor: "J. Patel", action: "Flag resolved", detail: "Skyline UAS standby agreement", kind: "resolved" },
+      { id: "e6", at: "2026-04-30T16:05:00Z", actor: "M. Reyes", action: "Approved to pursue", kind: "approved" },
+    ],
+  },
+  "a-2026-0325": {
+    reviewStatus: "Needs Clarification",
+    owner: "A. Park",
+    assignedTo: "D. Okafor",
+    reviewDueDate: "2026-05-14",
+    comments: [
+      { id: "c1", author: "A. Park", role: "Analyst", kind: "clarification",
+        body: "Hold pending clarification on M/WBE teaming. Recommend pursuit only if a qualified NY-certified M/WBE partner confirms support by Friday.",
+        at: "2026-05-06T10:00:00Z", linkedStatus: "Needs Clarification" },
+      { id: "c2", author: "D. Okafor", role: "Reviewer", kind: "comment",
+        body: "PASSPort principal questionnaire is also not started — that alone is ~2 weeks of work. We should not proceed without a realistic compliance runway.",
+        at: "2026-05-07T09:14:00Z" },
+    ],
+    flags: [
+      { id: "f1", title: "No NY M/WBE teaming partner identified", description: "30% utilization goal cannot be met without a certified M/WBE sub on the team.",
+        severity: "high", status: "Open", owner: "A. Park", dueDate: "2026-05-12", openedAt: "2026-05-04T08:30:00Z" },
+      { id: "f2", title: "PASSPort vendor profile incomplete", description: "Principal questionnaire and VENDEX disclosures not submitted.",
+        severity: "med", status: "Open", owner: "Compliance", dueDate: "2026-05-20", openedAt: "2026-05-04T08:35:00Z" },
+      { id: "f3", title: "NYC living wage applicability", description: "Confirm whether this scope triggers Living Wage Law for subcontracted labor.",
+        severity: "med", status: "In Progress", owner: "Compliance", dueDate: "2026-05-15", openedAt: "2026-05-05T13:00:00Z" },
+    ],
+    activity: [
+      { id: "e1", at: "2026-03-25T09:00:00Z", actor: "A. Park", action: "Assessment created", kind: "created" },
+      { id: "e2", at: "2026-03-27T12:00:00Z", actor: "System", action: "Scoring complete", detail: "Overall 64 · PURSUE WITH CAUTION", kind: "scored" },
+      { id: "e3", at: "2026-05-04T08:30:00Z", actor: "A. Park", action: "Flag opened", detail: "No NY M/WBE teaming partner", kind: "flag" },
+      { id: "e4", at: "2026-05-06T10:00:00Z", actor: "A. Park", action: "Marked Needs Clarification", detail: "Awaiting M/WBE partner confirmation", kind: "note" },
+      { id: "e5", at: "2026-05-07T09:14:00Z", actor: "D. Okafor", action: "Reviewer comment added", kind: "note" },
+    ],
+  },
+  "a-2026-0311": {
+    reviewStatus: "Approved to Pursue",
+    owner: "T. Brennan, PE",
+    assignedTo: "M. Reyes",
+    reviewDueDate: "2026-04-18",
+    decision: {
+      outcome: "Approved to Pursue", by: "M. Reyes", at: "2026-04-18T15:00:00Z",
+      rationale: "Direct prior performance on the program and MBE certification in place. Pursue with strengthened DBE plan.",
+      conditions: ["Refresh eMMA profile", "Add two DBE subconsultants to participation plan"],
+    },
+    comments: [
+      { id: "c1", author: "M. Reyes", role: "Approver", kind: "rationale",
+        body: "Approve. DBE plan is the only weak point — assigning that to T. Brennan to firm up before submission.",
+        at: "2026-04-18T15:00:00Z", linkedStatus: "Approved to Pursue" },
+    ],
+    flags: [
+      { id: "f1", title: "DBE participation plan thin", description: "Current plan lists one DBE subconsultant; recommend at least three to demonstrate good-faith effort.",
+        severity: "low", status: "In Progress", owner: "T. Brennan, PE", dueDate: "2026-05-15", openedAt: "2026-04-10T10:00:00Z" },
+    ],
+    activity: [
+      { id: "e1", at: "2026-03-11T09:00:00Z", actor: "M. Reyes", action: "Assessment created", kind: "created" },
+      { id: "e2", at: "2026-03-13T11:00:00Z", actor: "System", action: "Scoring complete", detail: "Overall 81 · Recommendation GO", kind: "scored" },
+      { id: "e3", at: "2026-04-10T10:00:00Z", actor: "M. Reyes", action: "Flag opened", detail: "DBE participation plan thin", kind: "flag" },
+      { id: "e4", at: "2026-04-18T15:00:00Z", actor: "M. Reyes", action: "Approved to pursue", kind: "approved" },
+    ],
+  },
+  "a-2026-0228": {
+    reviewStatus: "Declined",
+    owner: "A. Park",
+    assignedTo: "A. Park",
+    reviewDueDate: "2026-03-12",
+    decision: {
+      outcome: "Declined", by: "A. Park", at: "2026-03-12T14:20:00Z",
+      rationale: "Without DC CBE certification, preference scoring is unattainable and the competitive math does not justify B&P. Pursue CBE certification before the next vehicle.",
+      conditions: ["Initiate DC CBE application within 30 days", "Track DSLBD BH staffing calendar for next cycle"],
+    },
+    comments: [
+      { id: "c1", author: "A. Park", role: "Analyst", kind: "rationale",
+        body: "Declining this cycle. The CBE preference structure is decisive; capability fit alone won't close the scoring gap.",
+        at: "2026-03-12T14:20:00Z", linkedStatus: "Declined" },
+      { id: "c2", author: "C. Reyes-Holland", role: "Capture Lead", kind: "comment",
+        body: "Concur. Let's earmark B&P savings toward CBE application costs and DC-resident hiring outreach.",
+        at: "2026-03-12T15:02:00Z" },
+    ],
+    flags: [
+      { id: "f1", title: "No DC CBE certification", description: "Competitive disqualifier under DSLBD preference structure for this vehicle.",
+        severity: "high", status: "Waived", owner: "A. Park", resolution: "Accepted as decline rationale; CBE pursuit moved to capability plan.", openedAt: "2026-03-01T09:00:00Z" },
+    ],
+    activity: [
+      { id: "e1", at: "2026-02-28T10:00:00Z", actor: "A. Park", action: "Assessment created", kind: "created" },
+      { id: "e2", at: "2026-03-02T13:00:00Z", actor: "System", action: "Scoring complete", detail: "Overall 38 · Recommendation NO-GO", kind: "scored" },
+      { id: "e3", at: "2026-03-01T09:00:00Z", actor: "A. Park", action: "Flag opened", detail: "No DC CBE certification", kind: "flag" },
+      { id: "e4", at: "2026-03-12T14:20:00Z", actor: "A. Park", action: "Declined", detail: "Pursue CBE certification next cycle", kind: "declined" },
+    ],
+  },
+  "a-2026-0215": {
+    reviewStatus: "Escalated",
+    owner: "R. Ito",
+    assignedTo: "D. Okafor",
+    reviewDueDate: "2026-05-16",
+    comments: [
+      { id: "c1", author: "R. Ito", role: "Capture Lead", kind: "comment",
+        body: "Capability is there but going prime against entrenched primes is a credibility stretch. Escalating for a teaming decision before we sink B&P.",
+        at: "2026-05-09T16:00:00Z", linkedStatus: "Escalated" },
+      { id: "c2", author: "D. Okafor", role: "Approver", kind: "clarification",
+        body: "Need a confirmed VA-based prime LOI on file before I can clear B&P. Two contacts in flight; decision Friday.",
+        at: "2026-05-10T09:30:00Z" },
+    ],
+    flags: [
+      { id: "f1", title: "Prime teaming unconfirmed", description: "No signed teaming LOI with a VA-based prime; sub role assumption unverified.",
+        severity: "high", status: "Open", owner: "R. Ito", dueDate: "2026-05-15", openedAt: "2026-05-09T16:05:00Z" },
+      { id: "f2", title: "No SWaM certification", description: "SWaM preference unavailable; application not initiated.",
+        severity: "med", status: "Open", owner: "Compliance", dueDate: "2026-05-30", openedAt: "2026-05-09T16:08:00Z" },
+    ],
+    activity: [
+      { id: "e1", at: "2026-02-15T09:00:00Z", actor: "R. Ito", action: "Assessment created", kind: "created" },
+      { id: "e2", at: "2026-02-17T14:00:00Z", actor: "System", action: "Scoring complete", detail: "Overall 66 · PURSUE WITH CAUTION", kind: "scored" },
+      { id: "e3", at: "2026-05-09T16:00:00Z", actor: "R. Ito", action: "Escalated to approver", detail: "Teaming decision required", kind: "escalated" },
+      { id: "e4", at: "2026-05-09T16:05:00Z", actor: "R. Ito", action: "Flag opened", detail: "Prime teaming unconfirmed", kind: "flag" },
+      { id: "e5", at: "2026-05-10T09:30:00Z", actor: "D. Okafor", action: "Approver comment added", kind: "note" },
+    ],
+  },
+};
+
+// Merge review state into ASSESSMENTS in place so all consumers see it.
+for (const a of ASSESSMENTS) {
+  const r = REVIEW_SEED[a.id];
+  if (!r) continue;
+  a.reviewStatus = r.reviewStatus;
+  a.owner = r.owner;
+  a.assignedTo = r.assignedTo;
+  a.reviewDueDate = r.reviewDueDate;
+  a.decision = r.decision;
+  a.comments = r.comments;
+  a.flags = r.flags;
+  a.activity = r.activity;
+}
+
+export function getOpenFlagCount(a: Assessment): number {
+  return (a.flags ?? []).filter((f) => f.status === "Open" || f.status === "In Progress").length;
+}
+

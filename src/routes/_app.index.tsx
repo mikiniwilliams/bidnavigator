@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ASSESSMENTS, PROFILES, JURISDICTIONS, recColor } from "@/data/seed";
+import { ASSESSMENTS, PROFILES, JURISDICTIONS, recColor, CURRENT_USER, getOpenFlagCount } from "@/data/seed";
 import { RecPill, ScoreBar, StatCard, SectionHeader, RiskFlag } from "@/components/primitives";
+import { ReviewQueueWidget } from "@/components/review";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, FilePlus2, TrendingUp } from "lucide-react";
-import { fmtDate } from "@/lib/format";
+import { fmtDate, daysUntil } from "@/lib/format";
 
 export const Route = createFileRoute("/_app/")({
   head: () => ({
@@ -20,6 +21,27 @@ function Dashboard() {
   const noGo = ASSESSMENTS.filter((a) => a.recommendation === "NO-GO").length;
   const caution = ASSESSMENTS.filter((a) => a.recommendation === "PURSUE WITH CAUTION").length;
   const pending = ASSESSMENTS.filter((a) => a.status !== "Final").length;
+
+  const pendingMine = ASSESSMENTS.filter(
+    (a) =>
+      a.assignedTo === CURRENT_USER &&
+      (a.reviewStatus === "Pending Review" ||
+        a.reviewStatus === "In Review" ||
+        a.reviewStatus === "Needs Clarification" ||
+        a.reviewStatus === "Escalated"),
+  );
+  const escalated = ASSESSMENTS.filter((a) => a.reviewStatus === "Escalated");
+  const overdue = ASSESSMENTS.filter(
+    (a) =>
+      a.reviewDueDate &&
+      a.reviewStatus !== "Approved to Pursue" &&
+      a.reviewStatus !== "Declined" &&
+      a.reviewStatus !== "Archived" &&
+      daysUntil(a.reviewDueDate) < 0,
+  );
+  const unresolvedFlags = ASSESSMENTS.filter((a) => getOpenFlagCount(a) > 0).sort(
+    (a, b) => getOpenFlagCount(b) - getOpenFlagCount(a),
+  );
 
   const upcoming = [...ASSESSMENTS]
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate))
@@ -66,6 +88,37 @@ function Dashboard() {
         <StatCard label="Caution" value={caution} accent="caution" hint="Conditional pursuits" />
         <StatCard label="No-go" value={noGo} accent="nogo" hint="Declined / disqualified" />
         <StatCard label="Pending review" value={pending} hint="In Draft or In Review" />
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
+        <ReviewQueueWidget
+          title="Pending my review"
+          hint={`Assigned to ${CURRENT_USER}`}
+          items={pendingMine}
+          emptyText="Nothing assigned to you right now."
+          accent="primary"
+        />
+        <ReviewQueueWidget
+          title="Escalated"
+          hint="Require approver decision"
+          items={escalated}
+          emptyText="No escalations open."
+          accent="nogo"
+        />
+        <ReviewQueueWidget
+          title="Overdue reviews"
+          hint="Past internal review due date"
+          items={overdue}
+          emptyText="All reviews on schedule."
+          accent="caution"
+        />
+        <ReviewQueueWidget
+          title="Unresolved flags"
+          hint="Open or in-progress follow-ups"
+          items={unresolvedFlags}
+          emptyText="No outstanding follow-ups."
+          accent="caution"
+        />
       </div>
 
       <div className="grid gap-5 lg:grid-cols-3">

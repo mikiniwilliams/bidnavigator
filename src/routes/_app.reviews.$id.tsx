@@ -8,12 +8,17 @@ import {
   MemoListPanel,
   RedFlagsPanel,
   NextActionsPanel,
-  InternalReviewPanel,
   MemoActions,
   RequirementsWorkbench,
   buildRequirements,
 } from "@/components/assessment";
 import { JurisdictionScoringCues, JurisdictionReportSection } from "@/components/jurisdiction";
+import {
+  ReviewWorkspace,
+  CommentsPanel,
+  FlagsPanel,
+  ActivityTimeline,
+} from "@/components/review";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/_app/reviews/$id")({
@@ -45,6 +50,8 @@ function ReviewDetail() {
           <Tag>{a.status}</Tag>
         </div>
       </div>
+
+      <ReviewWorkspace a={a} />
 
       <DecisionHero
         recommendation={a.recommendation}
@@ -113,7 +120,9 @@ function ReviewDetail() {
 
       <NextActionsPanel actions={a.nextActions} />
 
-      <InternalReviewPanel reviewer={a.reviewer} status={a.status} />
+      {a.flags && <FlagsPanel flags={a.flags} />}
+      {a.comments && <CommentsPanel comments={a.comments} />}
+      {a.activity && <ActivityTimeline events={a.activity} />}
     </div>
   );
 }
