@@ -11,7 +11,6 @@ import {
   MemoListPanel,
   RedFlagsPanel,
   NextActionsPanel,
-  JurisdictionPanel,
   InternalReviewPanel,
   MemoActions,
   RequirementsWorkbench,
