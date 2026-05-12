@@ -625,7 +625,9 @@ function Step2({
           </Field>
         </FieldGroup>
 
-        <FieldGroup title="Commercial importance" icon={Briefcase}>
+        <JurisdictionContextStrip jurisdiction={opp.jurisdiction} />
+
+
           <Field label="Contract type">
             <input className={inputCls} value={opp.contractType} onChange={(e) => setOpp({ ...opp, contractType: e.target.value })} placeholder="e.g. IDIQ / T&M" />
           </Field>
