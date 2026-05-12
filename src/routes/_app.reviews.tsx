@@ -14,7 +14,7 @@ function ReviewsPage() {
   const [q, setQ] = useState("");
   const [rec, setRec] = useState<"All" | Recommendation>("All");
   const [jur, setJur] = useState<"All" | Jurisdiction>("All");
-  const [status, setStatus] = useState<"All" | Status>("All");
+  const [status, setStatus] = useState<"All" | ReviewStatus>("All");
 
   const filtered = useMemo(() => {
     return ASSESSMENTS.filter((a) => {
