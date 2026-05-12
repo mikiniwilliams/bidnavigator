@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ASSESSMENTS, PROFILES, JURISDICTIONS, recColor } from "@/data/seed";
+import { ASSESSMENTS, PROFILES, JURISDICTIONS, recColor, CURRENT_USER, getOpenFlagCount } from "@/data/seed";
 import { RecPill, ScoreBar, StatCard, SectionHeader, RiskFlag } from "@/components/primitives";
+import { ReviewQueueWidget } from "@/components/review";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, FilePlus2, TrendingUp } from "lucide-react";
-import { fmtDate } from "@/lib/format";
+import { fmtDate, daysUntil } from "@/lib/format";
 
 export const Route = createFileRoute("/_app/")({
   head: () => ({
