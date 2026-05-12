@@ -17,6 +17,11 @@ import {
   RequirementsWorkbench,
   buildRequirements,
 } from "@/components/assessment";
+import {
+  JurisdictionContextStrip,
+  JurisdictionScoringCues,
+  JurisdictionReportSection,
+} from "@/components/jurisdiction";
 import { fmtDate, daysUntil } from "@/lib/format";
 import {
   Check,
