@@ -17,21 +17,14 @@ export const Route = createFileRoute("/_app")({
   component: AppLayout,
 });
 
-type NavItem = {
-  to: string;
-  label: string;
-  icon: typeof LayoutDashboard;
-  exact?: boolean;
-  accent?: boolean;
-};
-const nav: NavItem[] = [
-  { to: "/", label: "Dashboard", icon: LayoutDashboard, exact: true },
-  { to: "/profiles", label: "Contractor Profiles", icon: Building2 },
-  { to: "/reviews", label: "Opportunity Reviews", icon: FileSearch },
-  { to: "/assessments/new", label: "New Assessment", icon: PlusCircle, accent: true },
-  { to: "/jurisdictions", label: "Jurisdiction Rules", icon: Scale },
-  { to: "/reports", label: "Reports", icon: BarChart3 },
-  { to: "/settings", label: "Settings", icon: Settings },
+const nav = [
+  { to: "/" as const, label: "Dashboard", icon: LayoutDashboard, exact: true, accent: false },
+  { to: "/profiles" as const, label: "Contractor Profiles", icon: Building2, exact: false, accent: false },
+  { to: "/reviews" as const, label: "Opportunity Reviews", icon: FileSearch, exact: false, accent: false },
+  { to: "/assessments/new" as const, label: "New Assessment", icon: PlusCircle, exact: false, accent: true },
+  { to: "/jurisdictions" as const, label: "Jurisdiction Rules", icon: Scale, exact: false, accent: false },
+  { to: "/reports" as const, label: "Reports", icon: BarChart3, exact: false, accent: false },
+  { to: "/settings" as const, label: "Settings", icon: Settings, exact: false, accent: false },
 ];
 
 function AppLayout() {
