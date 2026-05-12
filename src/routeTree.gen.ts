@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppProfilesRouteImport } from './routes/_app.profiles'
+import { Route as AppProfilesIdRouteImport } from './routes/_app.profiles.$id'
 
 const AppRoute = AppRouteImport.update({
   id: '/_app',
@@ -27,27 +28,35 @@ const AppProfilesRoute = AppProfilesRouteImport.update({
   path: '/profiles',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProfilesIdRoute = AppProfilesIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppProfilesRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
-  '/profiles': typeof AppProfilesRoute
+  '/profiles': typeof AppProfilesRouteWithChildren
+  '/profiles/$id': typeof AppProfilesIdRoute
 }
 export interface FileRoutesByTo {
-  '/profiles': typeof AppProfilesRoute
+  '/profiles': typeof AppProfilesRouteWithChildren
   '/': typeof AppIndexRoute
+  '/profiles/$id': typeof AppProfilesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
-  '/_app/profiles': typeof AppProfilesRoute
+  '/_app/profiles': typeof AppProfilesRouteWithChildren
   '/_app/': typeof AppIndexRoute
+  '/_app/profiles/$id': typeof AppProfilesIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/profiles'
+  fullPaths: '/' | '/profiles' | '/profiles/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/profiles' | '/'
-  id: '__root__' | '/_app' | '/_app/profiles' | '/_app/'
+  to: '/profiles' | '/' | '/profiles/$id'
+  id: '__root__' | '/_app' | '/_app/profiles' | '/_app/' | '/_app/profiles/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,16 +86,35 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProfilesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/profiles/$id': {
+      id: '/_app/profiles/$id'
+      path: '/$id'
+      fullPath: '/profiles/$id'
+      preLoaderRoute: typeof AppProfilesIdRouteImport
+      parentRoute: typeof AppProfilesRoute
+    }
   }
 }
 
+interface AppProfilesRouteChildren {
+  AppProfilesIdRoute: typeof AppProfilesIdRoute
+}
+
+const AppProfilesRouteChildren: AppProfilesRouteChildren = {
+  AppProfilesIdRoute: AppProfilesIdRoute,
+}
+
+const AppProfilesRouteWithChildren = AppProfilesRoute._addFileChildren(
+  AppProfilesRouteChildren,
+)
+
 interface AppRouteChildren {
-  AppProfilesRoute: typeof AppProfilesRoute
+  AppProfilesRoute: typeof AppProfilesRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
-  AppProfilesRoute: AppProfilesRoute,
+  AppProfilesRoute: AppProfilesRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
 }
 
