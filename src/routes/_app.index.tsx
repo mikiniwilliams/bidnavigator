@@ -90,6 +90,37 @@ function Dashboard() {
         <StatCard label="Pending review" value={pending} hint="In Draft or In Review" />
       </div>
 
+      <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-4">
+        <ReviewQueueWidget
+          title="Pending my review"
+          hint={`Assigned to ${CURRENT_USER}`}
+          items={pendingMine}
+          emptyText="Nothing assigned to you right now."
+          accent="primary"
+        />
+        <ReviewQueueWidget
+          title="Escalated"
+          hint="Require approver decision"
+          items={escalated}
+          emptyText="No escalations open."
+          accent="nogo"
+        />
+        <ReviewQueueWidget
+          title="Overdue reviews"
+          hint="Past internal review due date"
+          items={overdue}
+          emptyText="All reviews on schedule."
+          accent="caution"
+        />
+        <ReviewQueueWidget
+          title="Unresolved flags"
+          hint="Open or in-progress follow-ups"
+          items={unresolvedFlags}
+          emptyText="No outstanding follow-ups."
+          accent="caution"
+        />
+      </div>
+
       <div className="grid gap-5 lg:grid-cols-3">
         <div className="panel lg:col-span-2">
           <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
