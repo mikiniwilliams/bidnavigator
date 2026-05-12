@@ -144,3 +144,10 @@
     background-size: 32px 32px;
   }
 }
+
+@media print {
+  body { background: white !important; }
+  nav, aside, header.app-header, [data-no-print], .print\:hidden { display: none !important; }
+  .panel { box-shadow: none !important; border-color: #e5e7eb !important; break-inside: avoid; }
+  a { color: inherit !important; text-decoration: none !important; }
+}
