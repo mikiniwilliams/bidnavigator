@@ -2,6 +2,8 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { PROFILES, JURISDICTIONS, ASSESSMENTS, JURISDICTION_NOTES, type Jurisdiction } from "@/data/seed";
 import { SectionHeader, Tag, ScoreBar } from "@/components/primitives";
+import { computeProfileHealth } from "@/lib/profile-health";
+import { GapsPanel, StrengthsPanel, ReadinessBadge } from "@/components/profile";
 import {
   DecisionHero,
   ExecutiveNarrative,

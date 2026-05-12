@@ -20,8 +20,10 @@ import { Route as AppReportsRouteImport } from './routes/_app.reports'
 import { Route as AppProfilesRouteImport } from './routes/_app.profiles'
 import { Route as AppJurisdictionsRouteImport } from './routes/_app.jurisdictions'
 import { Route as AppReviewsIdRouteImport } from './routes/_app.reviews.$id'
+import { Route as AppProfilesNewRouteImport } from './routes/_app.profiles.new'
 import { Route as AppProfilesIdRouteImport } from './routes/_app.profiles.$id'
 import { Route as AppAssessmentsNewRouteImport } from './routes/_app.assessments.new'
+import { Route as AppProfilesIdEditRouteImport } from './routes/_app.profiles.$id.edit'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -77,6 +79,11 @@ const AppReviewsIdRoute = AppReviewsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => AppReviewsRoute,
 } as any)
+const AppProfilesNewRoute = AppProfilesNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => AppProfilesRoute,
+} as any)
 const AppProfilesIdRoute = AppProfilesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -86,6 +93,11 @@ const AppAssessmentsNewRoute = AppAssessmentsNewRouteImport.update({
   id: '/assessments/new',
   path: '/assessments/new',
   getParentRoute: () => AppRoute,
+} as any)
+const AppProfilesIdEditRoute = AppProfilesIdEditRouteImport.update({
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => AppProfilesIdRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -99,8 +111,10 @@ export interface FileRoutesByFullPath {
   '/reviews': typeof AppReviewsRouteWithChildren
   '/settings': typeof AppSettingsRoute
   '/assessments/new': typeof AppAssessmentsNewRoute
-  '/profiles/$id': typeof AppProfilesIdRoute
+  '/profiles/$id': typeof AppProfilesIdRouteWithChildren
+  '/profiles/new': typeof AppProfilesNewRoute
   '/reviews/$id': typeof AppReviewsIdRoute
+  '/profiles/$id/edit': typeof AppProfilesIdEditRoute
 }
 export interface FileRoutesByTo {
   '/forgot-password': typeof ForgotPasswordRoute
@@ -113,8 +127,10 @@ export interface FileRoutesByTo {
   '/settings': typeof AppSettingsRoute
   '/': typeof AppIndexRoute
   '/assessments/new': typeof AppAssessmentsNewRoute
-  '/profiles/$id': typeof AppProfilesIdRoute
+  '/profiles/$id': typeof AppProfilesIdRouteWithChildren
+  '/profiles/new': typeof AppProfilesNewRoute
   '/reviews/$id': typeof AppReviewsIdRoute
+  '/profiles/$id/edit': typeof AppProfilesIdEditRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -129,8 +145,10 @@ export interface FileRoutesById {
   '/_app/settings': typeof AppSettingsRoute
   '/_app/': typeof AppIndexRoute
   '/_app/assessments/new': typeof AppAssessmentsNewRoute
-  '/_app/profiles/$id': typeof AppProfilesIdRoute
+  '/_app/profiles/$id': typeof AppProfilesIdRouteWithChildren
+  '/_app/profiles/new': typeof AppProfilesNewRoute
   '/_app/reviews/$id': typeof AppReviewsIdRoute
+  '/_app/profiles/$id/edit': typeof AppProfilesIdEditRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -146,7 +164,9 @@ export interface FileRouteTypes {
     | '/settings'
     | '/assessments/new'
     | '/profiles/$id'
+    | '/profiles/new'
     | '/reviews/$id'
+    | '/profiles/$id/edit'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/forgot-password'
@@ -160,7 +180,9 @@ export interface FileRouteTypes {
     | '/'
     | '/assessments/new'
     | '/profiles/$id'
+    | '/profiles/new'
     | '/reviews/$id'
+    | '/profiles/$id/edit'
   id:
     | '__root__'
     | '/_app'
@@ -175,7 +197,9 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/assessments/new'
     | '/_app/profiles/$id'
+    | '/_app/profiles/new'
     | '/_app/reviews/$id'
+    | '/_app/profiles/$id/edit'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -264,6 +288,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppReviewsIdRouteImport
       parentRoute: typeof AppReviewsRoute
     }
+    '/_app/profiles/new': {
+      id: '/_app/profiles/new'
+      path: '/new'
+      fullPath: '/profiles/new'
+      preLoaderRoute: typeof AppProfilesNewRouteImport
+      parentRoute: typeof AppProfilesRoute
+    }
     '/_app/profiles/$id': {
       id: '/_app/profiles/$id'
       path: '/$id'
@@ -278,15 +309,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAssessmentsNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/profiles/$id/edit': {
+      id: '/_app/profiles/$id/edit'
+      path: '/edit'
+      fullPath: '/profiles/$id/edit'
+      preLoaderRoute: typeof AppProfilesIdEditRouteImport
+      parentRoute: typeof AppProfilesIdRoute
+    }
   }
 }
 
+interface AppProfilesIdRouteChildren {
+  AppProfilesIdEditRoute: typeof AppProfilesIdEditRoute
+}
+
+const AppProfilesIdRouteChildren: AppProfilesIdRouteChildren = {
+  AppProfilesIdEditRoute: AppProfilesIdEditRoute,
+}
+
+const AppProfilesIdRouteWithChildren = AppProfilesIdRoute._addFileChildren(
+  AppProfilesIdRouteChildren,
+)
+
 interface AppProfilesRouteChildren {
-  AppProfilesIdRoute: typeof AppProfilesIdRoute
+  AppProfilesIdRoute: typeof AppProfilesIdRouteWithChildren
+  AppProfilesNewRoute: typeof AppProfilesNewRoute
 }
 
 const AppProfilesRouteChildren: AppProfilesRouteChildren = {
-  AppProfilesIdRoute: AppProfilesIdRoute,
+  AppProfilesIdRoute: AppProfilesIdRouteWithChildren,
+  AppProfilesNewRoute: AppProfilesNewRoute,
 }
 
 const AppProfilesRouteWithChildren = AppProfilesRoute._addFileChildren(
