@@ -51,6 +51,8 @@ function ReviewDetail() {
         </div>
       </div>
 
+      <ReviewWorkspace a={a} />
+
       <DecisionHero
         recommendation={a.recommendation}
         overall={a.overall}
