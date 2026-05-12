@@ -20,6 +20,7 @@ import { Route as AppReportsRouteImport } from './routes/_app.reports'
 import { Route as AppProfilesRouteImport } from './routes/_app.profiles'
 import { Route as AppJurisdictionsRouteImport } from './routes/_app.jurisdictions'
 import { Route as AppReviewsIdRouteImport } from './routes/_app.reviews.$id'
+import { Route as AppReportsIdRouteImport } from './routes/_app.reports.$id'
 import { Route as AppProfilesNewRouteImport } from './routes/_app.profiles.new'
 import { Route as AppProfilesIdRouteImport } from './routes/_app.profiles.$id'
 import { Route as AppAssessmentsNewRouteImport } from './routes/_app.assessments.new'
@@ -79,6 +80,11 @@ const AppReviewsIdRoute = AppReviewsIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => AppReviewsRoute,
 } as any)
+const AppReportsIdRoute = AppReportsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppReportsRoute,
+} as any)
 const AppProfilesNewRoute = AppProfilesNewRouteImport.update({
   id: '/new',
   path: '/new',
@@ -107,12 +113,13 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/jurisdictions': typeof AppJurisdictionsRoute
   '/profiles': typeof AppProfilesRouteWithChildren
-  '/reports': typeof AppReportsRoute
+  '/reports': typeof AppReportsRouteWithChildren
   '/reviews': typeof AppReviewsRouteWithChildren
   '/settings': typeof AppSettingsRoute
   '/assessments/new': typeof AppAssessmentsNewRoute
   '/profiles/$id': typeof AppProfilesIdRouteWithChildren
   '/profiles/new': typeof AppProfilesNewRoute
+  '/reports/$id': typeof AppReportsIdRoute
   '/reviews/$id': typeof AppReviewsIdRoute
   '/profiles/$id/edit': typeof AppProfilesIdEditRoute
 }
@@ -122,13 +129,14 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/jurisdictions': typeof AppJurisdictionsRoute
   '/profiles': typeof AppProfilesRouteWithChildren
-  '/reports': typeof AppReportsRoute
+  '/reports': typeof AppReportsRouteWithChildren
   '/reviews': typeof AppReviewsRouteWithChildren
   '/settings': typeof AppSettingsRoute
   '/': typeof AppIndexRoute
   '/assessments/new': typeof AppAssessmentsNewRoute
   '/profiles/$id': typeof AppProfilesIdRouteWithChildren
   '/profiles/new': typeof AppProfilesNewRoute
+  '/reports/$id': typeof AppReportsIdRoute
   '/reviews/$id': typeof AppReviewsIdRoute
   '/profiles/$id/edit': typeof AppProfilesIdEditRoute
 }
@@ -140,13 +148,14 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_app/jurisdictions': typeof AppJurisdictionsRoute
   '/_app/profiles': typeof AppProfilesRouteWithChildren
-  '/_app/reports': typeof AppReportsRoute
+  '/_app/reports': typeof AppReportsRouteWithChildren
   '/_app/reviews': typeof AppReviewsRouteWithChildren
   '/_app/settings': typeof AppSettingsRoute
   '/_app/': typeof AppIndexRoute
   '/_app/assessments/new': typeof AppAssessmentsNewRoute
   '/_app/profiles/$id': typeof AppProfilesIdRouteWithChildren
   '/_app/profiles/new': typeof AppProfilesNewRoute
+  '/_app/reports/$id': typeof AppReportsIdRoute
   '/_app/reviews/$id': typeof AppReviewsIdRoute
   '/_app/profiles/$id/edit': typeof AppProfilesIdEditRoute
 }
@@ -165,6 +174,7 @@ export interface FileRouteTypes {
     | '/assessments/new'
     | '/profiles/$id'
     | '/profiles/new'
+    | '/reports/$id'
     | '/reviews/$id'
     | '/profiles/$id/edit'
   fileRoutesByTo: FileRoutesByTo
@@ -181,6 +191,7 @@ export interface FileRouteTypes {
     | '/assessments/new'
     | '/profiles/$id'
     | '/profiles/new'
+    | '/reports/$id'
     | '/reviews/$id'
     | '/profiles/$id/edit'
   id:
@@ -198,6 +209,7 @@ export interface FileRouteTypes {
     | '/_app/assessments/new'
     | '/_app/profiles/$id'
     | '/_app/profiles/new'
+    | '/_app/reports/$id'
     | '/_app/reviews/$id'
     | '/_app/profiles/$id/edit'
   fileRoutesById: FileRoutesById
@@ -288,6 +300,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppReviewsIdRouteImport
       parentRoute: typeof AppReviewsRoute
     }
+    '/_app/reports/$id': {
+      id: '/_app/reports/$id'
+      path: '/$id'
+      fullPath: '/reports/$id'
+      preLoaderRoute: typeof AppReportsIdRouteImport
+      parentRoute: typeof AppReportsRoute
+    }
     '/_app/profiles/new': {
       id: '/_app/profiles/new'
       path: '/new'
@@ -345,6 +364,18 @@ const AppProfilesRouteWithChildren = AppProfilesRoute._addFileChildren(
   AppProfilesRouteChildren,
 )
 
+interface AppReportsRouteChildren {
+  AppReportsIdRoute: typeof AppReportsIdRoute
+}
+
+const AppReportsRouteChildren: AppReportsRouteChildren = {
+  AppReportsIdRoute: AppReportsIdRoute,
+}
+
+const AppReportsRouteWithChildren = AppReportsRoute._addFileChildren(
+  AppReportsRouteChildren,
+)
+
 interface AppReviewsRouteChildren {
   AppReviewsIdRoute: typeof AppReviewsIdRoute
 }
@@ -360,7 +391,7 @@ const AppReviewsRouteWithChildren = AppReviewsRoute._addFileChildren(
 interface AppRouteChildren {
   AppJurisdictionsRoute: typeof AppJurisdictionsRoute
   AppProfilesRoute: typeof AppProfilesRouteWithChildren
-  AppReportsRoute: typeof AppReportsRoute
+  AppReportsRoute: typeof AppReportsRouteWithChildren
   AppReviewsRoute: typeof AppReviewsRouteWithChildren
   AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
@@ -370,7 +401,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppJurisdictionsRoute: AppJurisdictionsRoute,
   AppProfilesRoute: AppProfilesRouteWithChildren,
-  AppReportsRoute: AppReportsRoute,
+  AppReportsRoute: AppReportsRouteWithChildren,
   AppReviewsRoute: AppReviewsRouteWithChildren,
   AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
