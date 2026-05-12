@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppSettingsRouteImport } from './routes/_app.settings'
@@ -20,6 +21,11 @@ import { Route as AppReviewsIdRouteImport } from './routes/_app.reviews.$id'
 import { Route as AppProfilesIdRouteImport } from './routes/_app.profiles.$id'
 import { Route as AppAssessmentsNewRouteImport } from './routes/_app.assessments.new'
 
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AppRoute = AppRouteImport.update({
   id: '/_app',
   getParentRoute: () => rootRouteImport,
@@ -72,6 +78,7 @@ const AppAssessmentsNewRoute = AppAssessmentsNewRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
+  '/login': typeof LoginRoute
   '/jurisdictions': typeof AppJurisdictionsRoute
   '/profiles': typeof AppProfilesRouteWithChildren
   '/reports': typeof AppReportsRoute
@@ -82,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/reviews/$id': typeof AppReviewsIdRoute
 }
 export interface FileRoutesByTo {
+  '/login': typeof LoginRoute
   '/jurisdictions': typeof AppJurisdictionsRoute
   '/profiles': typeof AppProfilesRouteWithChildren
   '/reports': typeof AppReportsRoute
@@ -95,6 +103,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
+  '/login': typeof LoginRoute
   '/_app/jurisdictions': typeof AppJurisdictionsRoute
   '/_app/profiles': typeof AppProfilesRouteWithChildren
   '/_app/reports': typeof AppReportsRoute
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/login'
     | '/jurisdictions'
     | '/profiles'
     | '/reports'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/reviews/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/login'
     | '/jurisdictions'
     | '/profiles'
     | '/reports'
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/_app'
+    | '/login'
     | '/_app/jurisdictions'
     | '/_app/profiles'
     | '/_app/reports'
@@ -144,10 +156,18 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   AppRoute: typeof AppRouteWithChildren
+  LoginRoute: typeof LoginRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_app': {
       id: '/_app'
       path: ''
@@ -269,6 +289,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   AppRoute: AppRouteWithChildren,
+  LoginRoute: LoginRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
