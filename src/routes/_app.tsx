@@ -17,7 +17,14 @@ export const Route = createFileRoute("/_app")({
   component: AppLayout,
 });
 
-const nav = [
+type NavItem = {
+  to: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  exact?: boolean;
+  accent?: boolean;
+};
+const nav: NavItem[] = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/profiles", label: "Contractor Profiles", icon: Building2 },
   { to: "/reviews", label: "Opportunity Reviews", icon: FileSearch },
@@ -25,7 +32,7 @@ const nav = [
   { to: "/jurisdictions", label: "Jurisdiction Rules", icon: Scale },
   { to: "/reports", label: "Reports", icon: BarChart3 },
   { to: "/settings", label: "Settings", icon: Settings },
-] as const;
+];
 
 function AppLayout() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
