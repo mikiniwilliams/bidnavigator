@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState, useMemo } from "react";
-import { ASSESSMENTS, JURISDICTIONS, recColor, type Recommendation, type Jurisdiction, type Status } from "@/data/seed";
+import { ASSESSMENTS, JURISDICTIONS, recColor, REVIEW_STATUS_ORDER, type Recommendation, type Jurisdiction, type ReviewStatus, getOpenFlagCount } from "@/data/seed";
 import { SectionHeader, RecPill, ScoreBar } from "@/components/primitives";
-import { Filter, Search } from "lucide-react";
+import { ReviewStatusPill } from "@/components/review";
+import { Filter, Flag, Search } from "lucide-react";
 
 export const Route = createFileRoute("/_app/reviews")({
   head: () => ({ meta: [{ title: "Opportunity Reviews — Contract Navigator" }] }),
