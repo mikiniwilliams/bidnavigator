@@ -164,11 +164,11 @@ export function topOpenReviewFlags(rows: Assessment[], limit = 6) {
   for (const a of rows) {
     for (const f of a.flags ?? []) {
       if (f.status === "Resolved" || f.status === "Waived") continue;
-      const cur = map.get(f.label) ?? { count: 0, severity: "low" as const };
+      const cur = map.get(f.title) ?? { count: 0, severity: "low" as const };
       cur.count += 1;
       if (f.severity === "high" || cur.severity === "high") cur.severity = "high";
       else if (f.severity === "med" || cur.severity === "med") cur.severity = "med";
-      map.set(f.label, cur);
+      map.set(f.title, cur);
     }
   }
   return [...map.entries()].map(([label, v]) => ({ label, ...v })).sort((a, b) => b.count - a.count).slice(0, limit);
