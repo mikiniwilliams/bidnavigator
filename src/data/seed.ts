@@ -652,13 +652,203 @@ export const JURISDICTION_NOTES: Record<Jurisdiction, {
   },
 };
 
-// Helpers
+// ---------- Extended profile intelligence ----------
+
+export interface KeyPerson {
+  id: string;
+  name: string;
+  title: string;
+  clearance?: string;
+  certifications?: string[];
+  yearsExperience: number;
+}
+
+export interface PastProject {
+  id: string;
+  client: string;
+  title: string;
+  scope: string;
+  valueRange: string;
+  periodStart: string; // yyyy-mm
+  periodEnd: string;   // yyyy-mm or "present"
+  role: "Prime" | "Subcontractor";
+  jurisdictions: Jurisdiction[];
+  relevanceTags: string[];
+  outcome: string;
+}
+
+export interface ProfileExtended {
+  hqLocation: string;
+  website: string;
+  yearsInBusiness: number;
+  serviceLines: string[];
+  targetAgencies: string[];
+  industryFocus: string[];
+  agenciesServed: string[];
+  bonding: string;
+  insurance: string;
+  staffingPosture: string;
+  surgeCapacity: string;
+  primaryJurisdictions: Jurisdiction[];
+  avoidWorkTypes: string[];
+  preferredContractSize: string;
+  preferredOpportunityTypes: string[];
+  bidStrategyNotes: string;
+  updatedBy: string;
+  keyPersonnel: KeyPerson[];
+  pastProjects: PastProject[];
+}
+
+export const PROFILE_EXTENDED: Record<string, ProfileExtended> = {
+  "p-altura": {
+    hqLocation: "Reston, VA",
+    website: "alturafs.com",
+    yearsInBusiness: 11,
+    serviceLines: ["Cloud modernization", "Zero-trust security", "ATO engineering", "DevSecOps", "FedRAMP advisory"],
+    targetAgencies: ["VA", "DHS", "HHS/CMS", "DoD (selective)", "GSA"],
+    industryFocus: ["Federal civilian IT", "Veterans health IT", "Cybersecurity modernization"],
+    agenciesServed: ["VA", "DHS CISA", "DoD/DISA", "DOL", "GSA"],
+    bonding: "$5M single / $15M aggregate",
+    insurance: "Cyber $10M, E&O $5M, GL $2M",
+    staffingPosture: "Cleared bench of 18; rapid hire pipeline through 3 staffing partners.",
+    surgeCapacity: "Can add ~12 cleared FTE within 60 days; >25 requires teaming.",
+    primaryJurisdictions: ["Federal", "Virginia", "Maryland", "District of Columbia"],
+    avoidWorkTypes: ["Hardware integration prime", "On-site CONUS-wide field services"],
+    preferredContractSize: "$3M – $30M TCV",
+    preferredOpportunityTypes: ["IDIQ task orders", "BPA call orders", "Single-award FFP modernization"],
+    bidStrategyNotes: "Lead with FedRAMP differentiator and SDVOSB status; team for surge labor.",
+    updatedBy: "D. Okafor",
+    keyPersonnel: [
+      { id: "kp-a1", name: "S. Whitaker", title: "VP, Federal Delivery", clearance: "Top Secret", certifications: ["PMP", "AWS SA-Pro"], yearsExperience: 18 },
+      { id: "kp-a2", name: "R. Ito", title: "Director, Cybersecurity", clearance: "Top Secret", certifications: ["CISSP", "CCSP"], yearsExperience: 15 },
+      { id: "kp-a3", name: "M. Acevedo", title: "Cloud Architect (FedRAMP)", clearance: "Secret", certifications: ["AWS SA-Pro", "Azure Solutions Expert"], yearsExperience: 12 },
+    ],
+    pastProjects: [
+      {
+        id: "pp-a1", client: "Department of Veterans Affairs (VISN 5)", title: "VISN 5 Cloud Hosting & Modernization",
+        scope: "Migration of 14 mission applications to VA Enterprise Cloud; ATO support; ongoing O&M.",
+        valueRange: "$8M – $12M", periodStart: "2023-04", periodEnd: "present", role: "Prime",
+        jurisdictions: ["Federal"], relevanceTags: ["VA past performance", "FedRAMP", "Cloud migration"],
+        outcome: "CPARS 4.7/5 — exceptional in technical & schedule.",
+      },
+      {
+        id: "pp-a2", client: "DHS CISA", title: "Zero-Trust Reference Architecture Support",
+        scope: "Reference architecture, control mapping, and pilot integration for civilian agency adoption.",
+        valueRange: "$2M – $4M", periodStart: "2022-09", periodEnd: "2024-08", role: "Subcontractor",
+        jurisdictions: ["Federal"], relevanceTags: ["Zero-trust", "Civilian agency"],
+        outcome: "Final deliverable adopted by 3 customer agencies.",
+      },
+      {
+        id: "pp-a3", client: "DoD / DISA (sub to Leidos)", title: "DevSecOps Pipeline Hardening",
+        scope: "CI/CD security gates, SBOM tooling, runtime policy enforcement across 4 program offices.",
+        valueRange: "$1M – $3M", periodStart: "2024-01", periodEnd: "present", role: "Subcontractor",
+        jurisdictions: ["Federal"], relevanceTags: ["DoD", "DevSecOps", "CMMC"],
+        outcome: "On-track; renewal expected.",
+      },
+    ],
+  },
+  "p-keystone": {
+    hqLocation: "Columbus, OH",
+    website: "keystonecivic.com",
+    yearsInBusiness: 17,
+    serviceLines: ["Transportation engineering", "Bridge inspection", "Stormwater design", "Asset GIS"],
+    targetAgencies: ["ODOT", "MDOT SHA", "DDOT", "VDOT", "Local municipal DPWs"],
+    industryFocus: ["State DOT consulting", "Local public works", "Stormwater & MS4 compliance"],
+    agenciesServed: ["ODOT (D5, D6)", "MDOT SHA", "DC DDOT", "City of Columbus", "Montgomery County MD"],
+    bonding: "$2M single / $5M aggregate",
+    insurance: "Professional Liability $3M, GL $2M, Auto $1M",
+    staffingPosture: "Five Ohio PEs in-house; UAS bridge inspection crew (2); on-call subconsultant roster of 6.",
+    surgeCapacity: "Limited surge mid-summer (UAS booked Jun–Jul). Can stand up 4 additional inspectors in 30 days.",
+    primaryJurisdictions: ["Ohio", "Maryland", "District of Columbia", "Virginia"],
+    avoidWorkTypes: ["Federal prime IT", "National geographic scopes"],
+    preferredContractSize: "$500K – $5M",
+    preferredOpportunityTypes: ["DOT on-call", "Task orders", "QBS / SF330 selections"],
+    bidStrategyNotes: "Lean on EDGE and incumbent strength in OH; sub to nationals on NYSDOT/VDOT pursuits.",
+    updatedBy: "M. Reyes",
+    keyPersonnel: [
+      { id: "kp-k1", name: "T. Brennan, PE", title: "Director of Engineering", certifications: ["PE — OH, MD, VA, DC", "NHI 130055"], yearsExperience: 22 },
+      { id: "kp-k2", name: "L. Okonkwo, PE", title: "Bridge Team Lead", certifications: ["PE — OH", "NHI 130078"], yearsExperience: 14 },
+      { id: "kp-k3", name: "J. Patel", title: "UAS Operations Lead", certifications: ["FAA Part 107"], yearsExperience: 8 },
+    ],
+    pastProjects: [
+      {
+        id: "pp-k1", client: "ODOT District 6", title: "Bridge Inspection On-Call — Phase III",
+        scope: "Routine, fracture-critical, and underwater inspections for 240+ structures across 6 counties.",
+        valueRange: "$1.5M – $2M", periodStart: "2022-07", periodEnd: "2025-06", role: "Prime",
+        jurisdictions: ["Ohio"], relevanceTags: ["Bridge inspection", "ODOT incumbent", "NHI-certified"],
+        outcome: "Final eval 4.7/5; selected for Phase IV shortlist.",
+      },
+      {
+        id: "pp-k2", client: "MDOT SHA", title: "Statewide Culvert Inspection Program",
+        scope: "Inspection, condition rating, and inventory updates for ~900 culverts statewide.",
+        valueRange: "$1M – $2M", periodStart: "2023-05", periodEnd: "present", role: "Prime",
+        jurisdictions: ["Maryland"], relevanceTags: ["Culvert", "MDOT SHA", "MBE"],
+        outcome: "On-schedule; MBE goals exceeded.",
+      },
+      {
+        id: "pp-k3", client: "DC DDOT", title: "Bridge Design Support Services",
+        scope: "Design review and quality assurance for 4 DDOT bridge rehabilitation projects.",
+        valueRange: "$250K – $500K", periodStart: "2024-02", periodEnd: "present", role: "Subcontractor",
+        jurisdictions: ["District of Columbia"], relevanceTags: ["DDOT", "Bridge design"],
+        outcome: "Active.",
+      },
+    ],
+  },
+  "p-meridian": {
+    hqLocation: "Silver Spring, MD",
+    website: "meridianhsg.com",
+    yearsInBusiness: 7,
+    serviceLines: ["Locum tenens", "Allied health staffing", "Telehealth sourcing", "Credentialing services"],
+    targetAgencies: ["VA VISN 5", "DC DBH", "Maryland DHS", "NYC H+H (selective)"],
+    industryFocus: ["Federal health staffing", "Behavioral health programs", "State Medicaid programs"],
+    agenciesServed: ["VA VISN 5", "Maryland DHS", "DC DBH (sub)"],
+    bonding: "$1M single",
+    insurance: "Professional Liability $5M, Cyber $3M, GL $2M",
+    staffingPosture: "Roster of 320 credentialed clinicians; 24/7 credentialing operations center.",
+    surgeCapacity: "Can fill 25 FTE-equivalent placements within 30 days; behavioral health niche limited.",
+    primaryJurisdictions: ["District of Columbia", "Maryland", "Virginia", "New York"],
+    avoidWorkTypes: ["IT/health hybrids as prime", "CONUS-wide rosters"],
+    preferredContractSize: "$1M – $8M",
+    preferredOpportunityTypes: ["Staffing IDIQs", "Task orders under existing BPAs"],
+    bidStrategyNotes: "Lead with SDVOSB and 24/7 ops; pursue DC CBE certification before next DC cycle.",
+    updatedBy: "A. Park",
+    keyPersonnel: [
+      { id: "kp-m1", name: "C. Reyes-Holland", title: "Chief Clinical Officer", certifications: ["RN, MSN"], yearsExperience: 20 },
+      { id: "kp-m2", name: "P. Singh", title: "Director, Credentialing", certifications: ["CPCS"], yearsExperience: 11 },
+    ],
+    pastProjects: [
+      {
+        id: "pp-m1", client: "VA VISN 5", title: "Nurse Staffing IDIQ",
+        scope: "RN and LPN placements across 4 VA medical centers; surge support during 2024 staffing crisis.",
+        valueRange: "$4M – $7M", periodStart: "2022-10", periodEnd: "present", role: "Prime",
+        jurisdictions: ["Federal", "Maryland", "District of Columbia"], relevanceTags: ["VA staffing", "RN/LPN"],
+        outcome: "CPARS 4.4/5.",
+      },
+      {
+        id: "pp-m2", client: "Maryland DHS / BHA", title: "Behavioral Health Clinician Sourcing",
+        scope: "Licensed clinical social workers and psychiatric NPs for state-run programs.",
+        valueRange: "$2M – $3M", periodStart: "2023-06", periodEnd: "present", role: "Prime",
+        jurisdictions: ["Maryland"], relevanceTags: ["Behavioral health", "Clinical sourcing"],
+        outcome: "Active; renewal option year exercised.",
+      },
+    ],
+  },
+};
+
+// ---------- Helpers ----------
+
 export const recColor = (r: Recommendation) =>
   r === "GO" ? "go" : r === "NO-GO" ? "nogo" : "caution";
 
 export function getProfile(id: string) {
   return PROFILES.find((p) => p.id === id);
 }
+export function getProfileExtended(id: string): ProfileExtended | undefined {
+  return PROFILE_EXTENDED[id];
+}
 export function getAssessment(id: string) {
   return ASSESSMENTS.find((a) => a.id === id);
+}
+export function getAssessmentsForProfile(id: string) {
+  return ASSESSMENTS.filter((a) => a.profileId === id);
 }
