@@ -184,7 +184,7 @@ function ReportDetail() {
       )}
 
       {/* Jurisdiction-aware notes */}
-      <Section title={`Jurisdiction-aware notes — ${a.jurisdiction}`} icon={<Compass className="h-3.5 w-3.5" />} subtitle={jp.summary}>
+      <Section title={`Jurisdiction-aware notes — ${a.jurisdiction}`} icon={<Compass className="h-3.5 w-3.5" />} subtitle={jp.posture}>
         <div className="grid gap-3 md:grid-cols-2">
           {jurRules.map((r) => (
             <div key={r.id} className="rounded-sm border border-border bg-surface px-3.5 py-3">
