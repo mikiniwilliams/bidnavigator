@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
+import { Route as AppSettingsRouteImport } from './routes/_app.settings'
 import { Route as AppReviewsRouteImport } from './routes/_app.reviews'
 import { Route as AppReportsRouteImport } from './routes/_app.reports'
 import { Route as AppProfilesRouteImport } from './routes/_app.profiles'
@@ -26,6 +27,11 @@ const AppRoute = AppRouteImport.update({
 const AppIndexRoute = AppIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => AppRoute,
 } as any)
 const AppReviewsRoute = AppReviewsRouteImport.update({
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/profiles': typeof AppProfilesRouteWithChildren
   '/reports': typeof AppReportsRoute
   '/reviews': typeof AppReviewsRouteWithChildren
+  '/settings': typeof AppSettingsRoute
   '/assessments/new': typeof AppAssessmentsNewRoute
   '/profiles/$id': typeof AppProfilesIdRoute
   '/reviews/$id': typeof AppReviewsIdRoute
@@ -79,6 +86,7 @@ export interface FileRoutesByTo {
   '/profiles': typeof AppProfilesRouteWithChildren
   '/reports': typeof AppReportsRoute
   '/reviews': typeof AppReviewsRouteWithChildren
+  '/settings': typeof AppSettingsRoute
   '/': typeof AppIndexRoute
   '/assessments/new': typeof AppAssessmentsNewRoute
   '/profiles/$id': typeof AppProfilesIdRoute
@@ -91,6 +99,7 @@ export interface FileRoutesById {
   '/_app/profiles': typeof AppProfilesRouteWithChildren
   '/_app/reports': typeof AppReportsRoute
   '/_app/reviews': typeof AppReviewsRouteWithChildren
+  '/_app/settings': typeof AppSettingsRoute
   '/_app/': typeof AppIndexRoute
   '/_app/assessments/new': typeof AppAssessmentsNewRoute
   '/_app/profiles/$id': typeof AppProfilesIdRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
     | '/profiles'
     | '/reports'
     | '/reviews'
+    | '/settings'
     | '/assessments/new'
     | '/profiles/$id'
     | '/reviews/$id'
@@ -113,6 +123,7 @@ export interface FileRouteTypes {
     | '/profiles'
     | '/reports'
     | '/reviews'
+    | '/settings'
     | '/'
     | '/assessments/new'
     | '/profiles/$id'
@@ -124,6 +135,7 @@ export interface FileRouteTypes {
     | '/_app/profiles'
     | '/_app/reports'
     | '/_app/reviews'
+    | '/_app/settings'
     | '/_app/'
     | '/_app/assessments/new'
     | '/_app/profiles/$id'
@@ -148,6 +160,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AppIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/reviews': {
@@ -231,6 +250,7 @@ interface AppRouteChildren {
   AppProfilesRoute: typeof AppProfilesRouteWithChildren
   AppReportsRoute: typeof AppReportsRoute
   AppReviewsRoute: typeof AppReviewsRouteWithChildren
+  AppSettingsRoute: typeof AppSettingsRoute
   AppIndexRoute: typeof AppIndexRoute
   AppAssessmentsNewRoute: typeof AppAssessmentsNewRoute
 }
@@ -240,6 +260,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppProfilesRoute: AppProfilesRouteWithChildren,
   AppReportsRoute: AppReportsRoute,
   AppReviewsRoute: AppReviewsRouteWithChildren,
+  AppSettingsRoute: AppSettingsRoute,
   AppIndexRoute: AppIndexRoute,
   AppAssessmentsNewRoute: AppAssessmentsNewRoute,
 }
