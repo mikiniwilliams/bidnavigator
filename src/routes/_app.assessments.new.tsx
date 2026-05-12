@@ -631,7 +631,6 @@ function Step2({
           <Field label="Contract type">
             <input className={inputCls} value={opp.contractType} onChange={(e) => setOpp({ ...opp, contractType: e.target.value })} placeholder="e.g. IDIQ / T&M" />
           </Field>
-          </Field>
           <Field label="Estimated value">
             <input className={inputCls} value={opp.estValue} onChange={(e) => setOpp({ ...opp, estValue: e.target.value })} />
           </Field>
