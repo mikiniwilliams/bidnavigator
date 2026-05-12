@@ -11,12 +11,16 @@ import {
   MemoListPanel,
   RedFlagsPanel,
   NextActionsPanel,
-  JurisdictionPanel,
   InternalReviewPanel,
   MemoActions,
   RequirementsWorkbench,
   buildRequirements,
 } from "@/components/assessment";
+import {
+  JurisdictionContextStrip,
+  JurisdictionScoringCues,
+  JurisdictionReportSection,
+} from "@/components/jurisdiction";
 import { fmtDate, daysUntil } from "@/lib/format";
 import {
   Check,
@@ -620,6 +624,8 @@ function Step2({
           </Field>
         </FieldGroup>
 
+        <JurisdictionContextStrip jurisdiction={opp.jurisdiction} />
+
         <FieldGroup title="Commercial importance" icon={Briefcase}>
           <Field label="Contract type">
             <input className={inputCls} value={opp.contractType} onChange={(e) => setOpp({ ...opp, contractType: e.target.value })} placeholder="e.g. IDIQ / T&M" />
@@ -973,6 +979,7 @@ function Step5({
       />
       <ExecutiveNarrative assessment={a} contractor={profile} />
       <ScoringFramework categories={a.categories} />
+      <JurisdictionScoringCues jurisdiction={opp.jurisdiction} />
       <div className="grid gap-4 lg:grid-cols-2">
         <MemoListPanel title="Strengths" items={a.strengths} tone="go" icon="check" />
         <MemoListPanel title="Weaknesses / gaps" items={a.weaknesses} tone="caution" icon="alert" />
@@ -985,7 +992,7 @@ function Step5({
         tone="default"
         icon="info"
       />
-      <JurisdictionPanel jurisdiction={opp.jurisdiction} />
+      <JurisdictionReportSection jurisdiction={opp.jurisdiction} agency={opp.agency} />
       <NextActionsPanel actions={a.nextActions} />
       <InternalReviewPanel reviewer={undefined} status="Draft" />
     </div>
