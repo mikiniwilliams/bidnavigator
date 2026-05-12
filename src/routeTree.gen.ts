@@ -13,6 +13,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as AppIndexRouteImport } from './routes/_app.index'
 import { Route as AppReviewsRouteImport } from './routes/_app.reviews'
 import { Route as AppProfilesRouteImport } from './routes/_app.profiles'
+import { Route as AppReviewsIdRouteImport } from './routes/_app.reviews.$id'
 import { Route as AppProfilesIdRouteImport } from './routes/_app.profiles.$id'
 import { Route as AppAssessmentsNewRouteImport } from './routes/_app.assessments.new'
 
@@ -35,6 +36,11 @@ const AppProfilesRoute = AppProfilesRouteImport.update({
   path: '/profiles',
   getParentRoute: () => AppRoute,
 } as any)
+const AppReviewsIdRoute = AppReviewsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => AppReviewsRoute,
+} as any)
 const AppProfilesIdRoute = AppProfilesIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -49,25 +55,28 @@ const AppAssessmentsNewRoute = AppAssessmentsNewRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AppIndexRoute
   '/profiles': typeof AppProfilesRouteWithChildren
-  '/reviews': typeof AppReviewsRoute
+  '/reviews': typeof AppReviewsRouteWithChildren
   '/assessments/new': typeof AppAssessmentsNewRoute
   '/profiles/$id': typeof AppProfilesIdRoute
+  '/reviews/$id': typeof AppReviewsIdRoute
 }
 export interface FileRoutesByTo {
   '/profiles': typeof AppProfilesRouteWithChildren
-  '/reviews': typeof AppReviewsRoute
+  '/reviews': typeof AppReviewsRouteWithChildren
   '/': typeof AppIndexRoute
   '/assessments/new': typeof AppAssessmentsNewRoute
   '/profiles/$id': typeof AppProfilesIdRoute
+  '/reviews/$id': typeof AppReviewsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_app': typeof AppRouteWithChildren
   '/_app/profiles': typeof AppProfilesRouteWithChildren
-  '/_app/reviews': typeof AppReviewsRoute
+  '/_app/reviews': typeof AppReviewsRouteWithChildren
   '/_app/': typeof AppIndexRoute
   '/_app/assessments/new': typeof AppAssessmentsNewRoute
   '/_app/profiles/$id': typeof AppProfilesIdRoute
+  '/_app/reviews/$id': typeof AppReviewsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -77,8 +86,15 @@ export interface FileRouteTypes {
     | '/reviews'
     | '/assessments/new'
     | '/profiles/$id'
+    | '/reviews/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/profiles' | '/reviews' | '/' | '/assessments/new' | '/profiles/$id'
+  to:
+    | '/profiles'
+    | '/reviews'
+    | '/'
+    | '/assessments/new'
+    | '/profiles/$id'
+    | '/reviews/$id'
   id:
     | '__root__'
     | '/_app'
@@ -87,6 +103,7 @@ export interface FileRouteTypes {
     | '/_app/'
     | '/_app/assessments/new'
     | '/_app/profiles/$id'
+    | '/_app/reviews/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -123,6 +140,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProfilesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/reviews/$id': {
+      id: '/_app/reviews/$id'
+      path: '/$id'
+      fullPath: '/reviews/$id'
+      preLoaderRoute: typeof AppReviewsIdRouteImport
+      parentRoute: typeof AppReviewsRoute
+    }
     '/_app/profiles/$id': {
       id: '/_app/profiles/$id'
       path: '/$id'
@@ -152,16 +176,28 @@ const AppProfilesRouteWithChildren = AppProfilesRoute._addFileChildren(
   AppProfilesRouteChildren,
 )
 
+interface AppReviewsRouteChildren {
+  AppReviewsIdRoute: typeof AppReviewsIdRoute
+}
+
+const AppReviewsRouteChildren: AppReviewsRouteChildren = {
+  AppReviewsIdRoute: AppReviewsIdRoute,
+}
+
+const AppReviewsRouteWithChildren = AppReviewsRoute._addFileChildren(
+  AppReviewsRouteChildren,
+)
+
 interface AppRouteChildren {
   AppProfilesRoute: typeof AppProfilesRouteWithChildren
-  AppReviewsRoute: typeof AppReviewsRoute
+  AppReviewsRoute: typeof AppReviewsRouteWithChildren
   AppIndexRoute: typeof AppIndexRoute
   AppAssessmentsNewRoute: typeof AppAssessmentsNewRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppProfilesRoute: AppProfilesRouteWithChildren,
-  AppReviewsRoute: AppReviewsRoute,
+  AppReviewsRoute: AppReviewsRouteWithChildren,
   AppIndexRoute: AppIndexRoute,
   AppAssessmentsNewRoute: AppAssessmentsNewRoute,
 }
