@@ -1,10 +1,10 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { getProfile, ASSESSMENTS } from "@/data/seed";
+import { getProfile, ASSESSMENTS, type ContractorProfile } from "@/data/seed";
 import { SectionHeader, Tag, ScoreBar, RecPill } from "@/components/primitives";
 import { ArrowLeft, Edit3, Star } from "lucide-react";
 
 export const Route = createFileRoute("/_app/profiles/$id")({
-  loader: ({ params }) => {
+  loader: ({ params }): { profile: ContractorProfile } => {
     const p = getProfile(params.id);
     if (!p) throw notFound();
     return { profile: p };
