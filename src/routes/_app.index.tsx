@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ASSESSMENTS, PROFILES, JURISDICTIONS, recColor } from "@/data/seed";
 import { RecPill, ScoreBar, StatCard, SectionHeader, RiskFlag } from "@/components/primitives";
 import { ArrowRight, ArrowUpRight, Calendar, Clock, FilePlus2, TrendingUp } from "lucide-react";
+import { fmtDate } from "@/lib/format";
 
 export const Route = createFileRoute("/_app/")({
   head: () => ({
@@ -118,7 +119,7 @@ function Dashboard() {
                     <div className="truncate text-sm font-medium">{a.title.split("—")[0].trim()}</div>
                     <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground">
                       <Calendar className="h-3 w-3" />
-                      {new Date(a.dueDate).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" })}
+                      {fmtDate(a.dueDate)}
                       <span>·</span>
                       <span>{a.jurisdiction}</span>
                     </div>
