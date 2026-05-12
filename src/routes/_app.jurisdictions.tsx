@@ -7,6 +7,7 @@ import {
   RuleNoteLibrary,
   JurisdictionPostureGrid,
   JurisdictionChip,
+  accentFor,
 } from "@/components/jurisdiction";
 import { cn } from "@/lib/utils";
 import {
@@ -116,7 +117,8 @@ function JurisdictionsPage() {
         {/* Main content */}
         <div className="space-y-5">
           {/* Header band */}
-          <div className="panel">
+          <div className="panel relative overflow-hidden">
+            <span className={cn("absolute inset-x-0 top-0 h-0.5", accentFor(active).bar)} />
             <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
