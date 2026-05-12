@@ -20,7 +20,7 @@ function ReviewsPage() {
     return ASSESSMENTS.filter((a) => {
       if (rec !== "All" && a.recommendation !== rec) return false;
       if (jur !== "All" && a.jurisdiction !== jur) return false;
-      if (status !== "All" && a.status !== status) return false;
+      if (status !== "All" && (a.reviewStatus ?? "Draft") !== status) return false;
       if (q && !`${a.title} ${a.agency} ${a.solicitation}`.toLowerCase().includes(q.toLowerCase())) return false;
       return true;
     });
