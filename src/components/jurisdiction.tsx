@@ -71,13 +71,82 @@ export function CategoryTag({ value }: { value: RuleCategory }) {
   );
 }
 
+/* ------------------------------------------------------------------ */
+/*  Per-jurisdiction accent (visual differentiation)                    */
+/* ------------------------------------------------------------------ */
+
+type AccentTone = {
+  ring: string;
+  bar: string;
+  chipBg: string;
+  chipText: string;
+  chipBorder: string;
+  glyphBg: string;
+};
+
+const ACCENT: Record<Jurisdiction, AccentTone> = {
+  Federal: {
+    ring: "border-[oklch(0.42_0.16_265)]",
+    bar: "bg-[oklch(0.42_0.16_265)]",
+    chipBg: "bg-[oklch(0.96_0.03_265)]",
+    chipText: "text-[oklch(0.32_0.16_265)]",
+    chipBorder: "border-[oklch(0.42_0.16_265)]/40",
+    glyphBg: "bg-[oklch(0.42_0.16_265)]",
+  },
+  Ohio: {
+    ring: "border-[oklch(0.52_0.17_30)]",
+    bar: "bg-[oklch(0.52_0.17_30)]",
+    chipBg: "bg-[oklch(0.97_0.04_30)]",
+    chipText: "text-[oklch(0.36_0.16_30)]",
+    chipBorder: "border-[oklch(0.52_0.17_30)]/40",
+    glyphBg: "bg-[oklch(0.52_0.17_30)]",
+  },
+  "New York": {
+    ring: "border-[oklch(0.40_0.04_260)]",
+    bar: "bg-[oklch(0.30_0.03_260)]",
+    chipBg: "bg-[oklch(0.96_0.01_260)]",
+    chipText: "text-[oklch(0.25_0.03_260)]",
+    chipBorder: "border-[oklch(0.40_0.04_260)]/40",
+    glyphBg: "bg-[oklch(0.30_0.03_260)]",
+  },
+  Maryland: {
+    ring: "border-[oklch(0.50_0.13_25)]",
+    bar: "bg-[oklch(0.50_0.13_25)]",
+    chipBg: "bg-[oklch(0.97_0.03_25)]",
+    chipText: "text-[oklch(0.34_0.13_25)]",
+    chipBorder: "border-[oklch(0.50_0.13_25)]/40",
+    glyphBg: "bg-[oklch(0.50_0.13_25)]",
+  },
+  "District of Columbia": {
+    ring: "border-[oklch(0.46_0.14_330)]",
+    bar: "bg-[oklch(0.46_0.14_330)]",
+    chipBg: "bg-[oklch(0.97_0.03_330)]",
+    chipText: "text-[oklch(0.34_0.14_330)]",
+    chipBorder: "border-[oklch(0.46_0.14_330)]/40",
+    glyphBg: "bg-[oklch(0.46_0.14_330)]",
+  },
+  Virginia: {
+    ring: "border-[oklch(0.42_0.10_150)]",
+    bar: "bg-[oklch(0.42_0.10_150)]",
+    chipBg: "bg-[oklch(0.96_0.04_150)]",
+    chipText: "text-[oklch(0.30_0.10_150)]",
+    chipBorder: "border-[oklch(0.42_0.10_150)]/40",
+    glyphBg: "bg-[oklch(0.42_0.10_150)]",
+  },
+};
+
+export function accentFor(j: Jurisdiction): AccentTone {
+  return ACCENT[j];
+}
+
 export function JurisdictionChip({ value, dim }: { value: Jurisdiction; dim?: boolean }) {
   const p = JURISDICTION_PROFILES[value];
+  const a = ACCENT[value];
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-sm border border-border px-1.5 py-0.5 text-[11px] font-medium",
-        dim ? "bg-surface text-muted-foreground" : "bg-surface-muted text-foreground",
+        "inline-flex items-center gap-1 rounded-sm border px-1.5 py-0.5 text-[11px] font-medium",
+        dim ? "bg-surface text-muted-foreground border-border" : cn(a.chipBg, a.chipText, a.chipBorder),
       )}
       title={p.posture}
     >
