@@ -60,7 +60,7 @@ function ReportsPage() {
         recommendation: search.rec,
         reviewStatus: search.rev,
         profileId: search.p,
-        since: SINCE_MAP[search.since ?? "all"],
+        since: SINCE_MAP[(search.since ?? "all") as keyof typeof SINCE_MAP],
       }),
     [search],
   );
