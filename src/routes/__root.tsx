@@ -72,14 +72,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
+      { title: "Contract Navigator." },
+      { name: "description", content: "AI-assisted platform for government contractors to evaluate bid opportunities and make informed bid/no-bid decisions." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { property: "og:title", content: "Contract Navigator." },
+      { property: "og:description", content: "AI-assisted platform for government contractors to evaluate bid opportunities and make informed bid/no-bid decisions." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:title", content: "Contract Navigator." },
+      { name: "twitter:description", content: "AI-assisted platform for government contractors to evaluate bid opportunities and make informed bid/no-bid decisions." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/d782a5bb-3e69-474e-b602-b4e55c4ebd67/id-preview-ba1b5a57--4cfc3f4c-2525-4b69-b39a-291d3350daba.lovable.app-1778570558975.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/d782a5bb-3e69-474e-b602-b4e55c4ebd67/id-preview-ba1b5a57--4cfc3f4c-2525-4b69-b39a-291d3350daba.lovable.app-1778570558975.png" },
     ],
     links: [
       {
