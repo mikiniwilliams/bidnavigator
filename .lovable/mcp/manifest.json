@@ -1,0 +1,151 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.1",
+  "path": "/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "bid-navigator-ai",
+      "version": "0.1.0",
+      "title": "Bid Navigator AI"
+    },
+    "tools": [
+      {
+        "name": "list_contractor_profiles",
+        "title": "List contractor profiles",
+        "description": "List the contractor profiles in Contract Navigator with identifiers, business type, certifications, NAICS codes, and profile completeness.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {}
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_contractor_profile",
+        "title": "Get contractor profile",
+        "description": "Return the full contractor profile for a given profile id, including capabilities, vehicles, clearances, key personnel and past projects.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "profile_id": {
+              "type": "string",
+              "description": "Contractor profile id, e.g. from list_contractor_profiles."
+            }
+          },
+          "required": [
+            "profile_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "list_assessments",
+        "title": "List bid assessments",
+        "description": "List opportunity assessments with their GO / NO-GO recommendation, overall score, review status and key solicitation metadata. Optionally filter by jurisdiction or recommendation.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "jurisdiction": {
+              "description": "Restrict results to one jurisdiction.",
+              "type": "string",
+              "enum": [
+                "Federal",
+                "Ohio",
+                "New York",
+                "Maryland",
+                "District of Columbia",
+                "Virginia"
+              ]
+            },
+            "recommendation": {
+              "description": "Restrict results to one recommendation outcome.",
+              "type": "string",
+              "enum": [
+                "GO",
+                "NO-GO",
+                "PURSUE WITH CAUTION"
+              ]
+            }
+          }
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_assessment",
+        "title": "Get bid assessment",
+        "description": "Return the complete decision record for one assessment: category scores with rationale and evidence, strengths, weaknesses, disqualifiers, missing information, risk flags, next actions and internal review state.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "assessment_id": {
+              "type": "string",
+              "description": "Assessment id, e.g. from list_assessments."
+            }
+          },
+          "required": [
+            "assessment_id"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "get_jurisdiction_rules",
+        "title": "Get jurisdiction rules",
+        "description": "Return the jurisdiction posture, evaluation factors, risk watchlist, scoring cues and curated rule notes that shape bid / no-bid reasoning for a jurisdiction.",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "jurisdiction": {
+              "type": "string",
+              "enum": [
+                "Federal",
+                "Ohio",
+                "New York",
+                "Maryland",
+                "District of Columbia",
+                "Virginia"
+              ],
+              "description": "One of the supported jurisdictions."
+            }
+          },
+          "required": [
+            "jurisdiction"
+          ]
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
